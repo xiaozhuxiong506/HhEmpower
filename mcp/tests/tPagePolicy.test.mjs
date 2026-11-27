@@ -61,3 +61,42 @@ test("t-page overview is evidence-based and scoped to the current module", () =>
   assert.ok(overviewTemplate, "overview template must exist before checking its fields");
   assert.doesNotMatch(overviewTemplate, /HEAD|工作区状态/);
 });
+
+test("new trade tasks render the whale-blue progress panel with honest statuses", () => {
+  const progress = fs.readFileSync(path.join(repoRoot, "skills/t-page/progress.md"), "utf8");
+  const standards = fs.readFileSync(path.join(repoRoot, "skills/t-standards/SKILL.md"), "utf8");
+  const workflow = fs.readFileSync(path.join(repoRoot, "skills/t-workflow/SKILL.md"), "utf8");
+
+  assert.match(skill, /tsb-new-trade-erp-pc.*progress\.md.*到此结束分流/s);
+  assert.match(skill, /其他项目继续执行下文原流程，不使用进度回显/);
+  for (const icon of ["🐋", "🛡️", "🌀", "⚡", "⏳", "🫧", "🚨"]) {
+    assert.ok(progress.includes(icon), `progress.md must define icon ${icon}`);
+  }
+  assert.match(progress, /阶段顺序固定.*按需裁剪/s);
+  assert.match(progress, /禁止预打印/s);
+  assert.match(progress, /不涉及.*必须.*依据/s);
+  assert.match(progress, /双引鲸 · 交付就绪/);
+  assert.match(progress, /不替代任何治理/s);
+  assert.match(readGuidance(), /progress\.md.*双引鲸进度回显/);
+});
+
+test("old flow content stays scoped away from new trade tasks", () => {
+  assert.match(skill, /均属原流程，只约束旧贸易与展厅任务/s);
+  assert.match(skill, /新贸易任务不输出页面任务概览.*不叠加第二套概览/s);
+  assert.match(skill, /新贸易任务只适用下表的 progress\.md 行/s);
+  assert.doesNotMatch(skill, /任何触发 `t-page`/);
+  assert.match(readStandards(), /命中新贸易.*只保留职责边界、事实核对和最小充分实现治理.*`docs\/` 为准/s);
+  assert.match(readWorkflow(), /命中新贸易.*以目标项目 `docs\/` 为准.*不使用旧贸易画像/s);
+});
+
+function readGuidance() {
+  return fs.readFileSync(path.join(repoRoot, "rules/t-agent-guidance.mdc"), "utf8");
+}
+
+function readStandards() {
+  return fs.readFileSync(path.join(repoRoot, "skills/t-standards/SKILL.md"), "utf8");
+}
+
+function readWorkflow() {
+  return fs.readFileSync(path.join(repoRoot, "skills/t-workflow/SKILL.md"), "utf8");
+}

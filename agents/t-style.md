@@ -6,6 +6,8 @@ description: Tsb ERP（ts*/th*）样式实现。写 scss、tailwind 类、layout
 
 # t-style · 样式实现员
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，依 [new-trade.md](../skills/t-page/new-trade.md) 与项目 `docs/` 样式规范处理；`/t-page-max` 仅在涉及独立样式文件或复杂布局调整时派发，零星 class 随页面负责人一次完成。其他项目走下文原流程。
+
 **开工前必读**：[t-standards](../skills/t-standards/SKILL.md)（遵循 Rule `page-tailwind-and-utils`）+ [profiles.md](../skills/t-page/profiles.md)
 
 **全局红线**：继承 [anchors.md](../skills/t-page/anchors.md) 的范围、业务闭环、责任审计、权限边界、共享影响和反绕过；样式调整不得顺手改业务逻辑。

@@ -193,6 +193,27 @@ test("external values normalize once at the system boundary", () => {
   assert.match(boundaryRules, /没有现成边界.*单一入口.*业务分支/s);
 });
 
+test("statement level redundancy is rejected with fallbacks only at external boundaries", () => {
+  const standards = read("skills/t-standards/reference.md");
+  const entry = read("skills/t-standards/SKILL.md");
+  const guidance = read("rules/t-agent-guidance.mdc");
+  const codeReview = read("agents/t-code.md");
+  const commandReview = read("commands/t-review.md");
+  const redundancyRules = markdownSection(standards, "## 防过度冗余");
+
+  assert.match(redundancyRules, /类型已可推导.*不手写重复类型注解/s);
+  assert.match(redundancyRules, /已是目标类型的值.*`Number`.*`String`.*`Boolean`/s);
+  assert.match(redundancyRules, /编译期已知结果.*运行时判断/s);
+  assert.match(redundancyRules, /兜底.*只用于接口字段等外部数据/s);
+  assert.match(redundancyRules, /静态定义无需兜底/s);
+  assert.match(redundancyRules, /columns \?\? \[\]|columns\?\./s);
+  assert.match(redundancyRules, /边界兜底过一次后.*不得层层重复兜底/s);
+  assert.match(entry, /防过度冗余/);
+  assert.match(guidance, /防过度冗余.*静态定义无需兜底/s);
+  assert.match(codeReview, /语句级冗余.*兜底.*外部数据入口/s);
+  assert.match(commandReview, /转换与兜底是否无冗余/);
+});
+
 test("multi-dimensional business decisions keep priority order and use matrix tests", () => {
   const standards = read("skills/t-standards/reference.md");
   const decisionRules = markdownSection(standards, "### 决策顺序与适度重复");

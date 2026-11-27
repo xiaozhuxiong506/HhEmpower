@@ -115,6 +115,26 @@ test("Cursor plugin declares its bundled MCP without developer-specific paths", 
   assert.doesNotMatch(serialized, /D:\\company\\HhEmpower/i);
 });
 
+test("ERP skill discovery excludes the separately stored DingTalk skill collection", () => {
+  const manifest = readJson(".cursor-plugin/plugin.json");
+  const skillsRoot = path.resolve(repoRoot, manifest.skills);
+  const skillNames = fs.readdirSync(skillsRoot, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && fs.existsSync(path.join(skillsRoot, entry.name, "SKILL.md")))
+    .map(entry => entry.name);
+
+  assert.ok(skillNames.includes("t-dingtalk"), "keep the original read-only chat skill");
+  assert.equal(skillNames.some(name => name.startsWith("dingtalk-")), false);
+
+  const optionalRoot = path.join(repoRoot, "dingtalk");
+  const optionalNames = fs.readdirSync(optionalRoot, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && entry.name.startsWith("dingtalk-"))
+    .map(entry => entry.name);
+  assert.equal(optionalNames.length, 16);
+  for (const name of optionalNames) {
+    assert.ok(fs.existsSync(path.join(optionalRoot, name, "SKILL.md")), `missing optional skill: ${name}`);
+  }
+});
+
 test("exported and Git-tracked MCP starts outside the repository", async () => {
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "t-browser-mcp-plugin-"));
   const exportDir = path.join(tempRoot, "plugin");
@@ -132,6 +152,10 @@ test("exported and Git-tracked MCP starts outside the repository", async () => {
   for (const requiredFile of [
     ".gitattributes",
     "mcp.json",
+    "dingtalk/README.md",
+    "dingtalk/dingtalk-shared/SKILL.md",
+    "dingtalk/dingtalk-aicard/LICENSE",
+    "dingtalk/dingtalk-aicard/NOTICE",
     "mcp/dist/server.mjs",
     "mcp/dist/node_modules/playwright/package.json",
     "mcp/dist/node_modules/playwright-core/package.json",
@@ -184,6 +208,54 @@ test("exported and Git-tracked MCP starts outside the repository", async () => {
     ]) {
       assert.ok(names.includes(name), `missing bundled MCP tool: ${name}`);
     }
+
+    const taskProperties = result.tools.find(tool => tool.name === "zentao_analyze_tasks")
+      .inputSchema.properties.tasks.items.properties;
+    assert.equal(taskProperties.project.type, "string");
+    assert.equal(taskProperties.product.type, "string");
+    assert.equal(taskProperties.history.type, "array");
+    assert.ok(taskProperties.readStatus.enum.includes("partial"));
+    const routingResponse = await client.callTool({
+      name: "zentao_analyze_work_items",
+      arguments: {
+        workItems: ["TSBERP2.0-PC", "TSBERP1.0-PC", "TSBERP2.0-API", "TSBERP2.0-APP"]
+          .map((project, index) => ({ id: String(index + 1), kind: "task", title: "采购单调整", project }))
+      }
+    });
+    assert.notEqual(routingResponse.isError, true);
+    const routing = JSON.parse(routingResponse.content[1].text);
+    assert.equal(routing.groups.length, 4);
+    assert.equal(routing.agentPlan.length, 2);
+    assert.ok(routing.agentPlan.every(plan => plan.projectType === "PC"));
+    assert.match(routingResponse.content[0].text, /新贸易系统 · API/);
+
+    const history = [{ author: "张三", time: "2026-10-19 09:00", text: "更正：只修改列表" }];
+    const readingResponse = await client.callTool({
+      name: "zentao_analyze_work_items",
+      arguments: { workItems: [
+        { id: "21", title: "采购列表调整", project: "TSBERP2.0-PC", readStatus: "complete", history },
+        { id: "22", title: "采购列表调整", project: "TSBERP2.0-PC", readStatus: "partial", readIssues: ["历史未加载完"] }
+      ] }
+    });
+    assert.notEqual(readingResponse.isError, true);
+    const reading = JSON.parse(readingResponse.content[1].text);
+    assert.deepEqual(reading.workItems[0].history.map(({ author, time, text }) => ({ author, time, text })), history);
+    assert.equal(reading.agentPlan[0].workItemCount, 1);
+    assert.match(reading.agentPlan[0].prompt, /2026-10-19 09:00.*张三.*只修改列表/);
+    assert.match(readingResponse.content[0].text, /读取状态：部分读取/);
+
+    const taskResponse = await client.callTool({
+      name: "zentao_analyze_tasks",
+      arguments: {
+        tasks: ["TSBERP2.0-PC", "TSBERP2.0-API"]
+          .map(project => ({ title: "采购单调整", project, product: "TSBERP2.0" }))
+      }
+    });
+    assert.notEqual(taskResponse.isError, true);
+    const taskRouting = JSON.parse(taskResponse.content[1].text);
+    assert.equal(taskRouting.groups.length, 2);
+    assert.equal(taskRouting.agentPlan.length, 1);
+    assert.match(taskResponse.content[0].text, /新贸易系统 · API/);
 
     const platformDir = `${process.platform}-${process.arch}`;
     const binaryName = process.platform === "win32" ? "dws.exe" : "dws";

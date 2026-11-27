@@ -6,6 +6,8 @@ description: Tsb ERP（ts*/th*）弹窗/Drawer 实现。写 AEDrawer.vue/AEDialo
 
 # t-dialog · 弹窗/Drawer 实现员
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，依 [new-trade.md](../skills/t-page/new-trade.md)、项目 `docs/` 与同目录兄弟弹窗实现，保留共享影响确认、只读态保护与 `resolveOpHeaders` 日志接线，不沿用旧 `AEDrawer`/`AEDialog`/`setField` 写法；其他项目走下文原流程。
+
 **开工前必读**：[t-dialog](../skills/t-dialog/SKILL.md) + [t-field](../skills/t-field/SKILL.md) + [profiles.md](../skills/t-page/profiles.md)
 
 **全局红线**：继承 [anchors.md](../skills/t-page/anchors.md) 的业务闭环、责任审计、权限等同用户、共享影响、Git 归因、反绕过、临时产物清理和接口字段零偏差。

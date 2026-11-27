@@ -5,6 +5,8 @@ description: Use when adding or changing TSB ERP 按钮权限、权限码、AUTH
 
 # t-auth
 
+> **系统分流**：先经 [t-page 的项目分流](../t-page/SKILL.md#项目分流) 确认所属系统。命中新贸易（`tsb-new-trade-erp-pc`）时，遵循 [new-trade.md](../t-page/new-trade.md) 并按 [progress.md](../t-page/progress.md) 实时反馈进度：保留权限等同人类用户、权限码只取真实来源与不自造不绕过原则，权限定义与接线以目标项目 `docs/` 及现行实现为准，不沿用旧贸易或展厅假设；旧贸易、展厅与大屏继续执行下文原规则。
+
 只处理按钮/操作权限。字段权限读 [../t-field/SKILL.md](../t-field/SKILL.md)，页面规范读 [../t-standards/SKILL.md](../t-standards/SKILL.md)，责任审计与反绕过关卡继承 [../t-page/anchors.md](../t-page/anchors.md)。
 
 ## 权限机制（先懂再写）

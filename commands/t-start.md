@@ -5,7 +5,7 @@ description: 经 t-page 启动 Tsb ERP 页面开发，按当前调度模式完�
 
 # t-page 开发启动
 
-先执行 [t-page 的项目分流](../skills/t-page/SKILL.md#项目分流)。命中新贸易时按项目 `docs/` 完成开发任务；其他项目继续执行下文流程。
+> **系统分流**：先执行 [t-page 的项目分流](../skills/t-page/SKILL.md#项目分流)。命中新贸易（`tsb-new-trade-erp-pc`）时，遵循 [new-trade.md](../skills/t-page/new-trade.md) 与项目 `docs/` 实施，并按 [progress.md](../skills/t-page/progress.md) 实时反馈进度（`/t-page-max` 自动进入 [新贸易并行编排](../skills/t-page-max/new-trade-orchestration.md)）；旧贸易与展厅继续执行下文原流程。
 
 读取 [t-page](../skills/t-page/SKILL.md) 和 [调度约定](../skills/t-page/orchestration.md)，按开发/修复权限执行。默认按需；同一任务已选择 [t-page-max](../skills/t-page-max/SKILL.md) 时保留全量模式。本命令不自行升级或重置模式。
 

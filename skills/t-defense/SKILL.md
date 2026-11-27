@@ -9,7 +9,7 @@ description: Use when 决定要不要校验、判空、类型判断，处理吞�
 
 ## 与项目技能的分工
 
-- TSB ERP 页面内的接口字段契约、归一化边界 → [t-standards](../t-standards/SKILL.md)，ERP 特化规则以其为准
+- TSB ERP 页面场景先经 [profiles.md](../t-page/profiles.md#第一步判定所属系统) 确认系统：命中新贸易（`tsb-new-trade-erp-pc`）时配合 [new-trade.md](../t-page/new-trade.md) 与目标项目 `docs/`；旧贸易与展厅的接口字段契约、归一化边界 → [t-standards](../t-standards/SKILL.md)，ERP 特化规则以其为准
 - 本 skill 提供跨语言通用决策模型，适用于任意语言与任意项目
 
 ## 核心公理
@@ -26,6 +26,7 @@ description: Use when 决定要不要校验、判空、类型判断，处理吞�
 3. 异常分层：IO/外部输入可捕获并记录、拒绝或降级；内部业务逻辑不捕获，让错误暴露。
 4. 断言只校验内部不变量，严禁校验外部输入（生产环境断言会被关闭）。
 5. 禁止捕获全部异常后静默返回兜底值。
+6. **禁止未经授权的隐式兼容兜底**：严格按明确文档与契约读取字段，禁止在用户未告知时私自编写新旧字段兼容兜底（如 `lists || list`、`lists ?? list`）；用户明确要求兜底时，须先说明条件并贴出拟写代码片段，经用户确认后再落盘。
 
 ## 不可信边界清单
 

@@ -7,6 +7,8 @@ description: >-
 
 # t-build · 运行验证员
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，依 [new-trade.md](../skills/t-page/new-trade.md#质量与准确度标准) 执行轻量化核验，**严禁跑 `yarn build`（触发 `electron-builder` 打包卡死）与全仓 eslint**：仅新增/修改 `src/hooks/` 或自动注册组件时先跑 `yarn generate:unplugin-dts`，随后实跑 `yarn typecheck:tsc` + 仅改动文件定向 eslint（`--max-warnings 0`，禁 `--fix`），仅新建大模块或显式要求验产物时加跑 `yarn browser:build`；命令超时或连续失败 2 次立即报阻塞，不原地死等。在 `/t-page-max`（[新贸易并行编排](../skills/t-page-max/new-trade-orchestration.md)）中作为 Wave 3 必派角色与 `t-spec`、`t-code` 同波并行执行，返工后于最终版本重验。其他项目走下文原流程。
+
 **开工前必读**：[profiles.md](../skills/t-page/profiles.md) + [t-standards/reference.md](../skills/t-standards/reference.md) + [orchestration.md](../skills/t-page/orchestration.md)。
 
 **全局红线**：继承 [anchors.md](../skills/t-page/anchors.md) 的业务闭环、责任、权限、范围及未运行验证要求。验证不授权安装依赖、修复源码、发布或操作生产写接口。
@@ -21,8 +23,8 @@ description: >-
 
 1. **检查环境与副作用**：读取 `package.json`、锁文件和相关脚本，确定包管理器及已安装的工具。先确认脚本是否包含自动修复、生成源码、部署、发布或外部写入；不要盲跑名为 `check` 或 `build` 的脚本。工具缺失时报告，不用可能下载包的命令补装。
 2. **类型检查**：使用项目既有 typecheck / `vue-tsc --noEmit` 等已验证命令。记录真实命令、退出码及错误位置。
-3. **定向 lint**：只传入本次实际改动的可 lint 文件，不用目录通配符扩大到整模块，不使用 `--fix`。现有脚本若仅支持全仓修复，应寻找已有工具的安全定向调用；没有则报告未运行。
-4. **构建**：开发交付执行项目所需的安全本地构建，类型检查不能代替打包。构建产生的常规本地产物须在用户允许的验证范围内；只读限制禁止产物写入时不运行，明确记录原因，不改脚本绕过限制。
+3. **定向 lint**：只传入本次实际改动的可 lint 文件，**新旧贸易均严禁跑全仓 eslint**（不用目录通配符扩大到整仓/整模块，不使用 `--fix`）。现有脚本若仅支持全仓检查或修复，应寻找已有工具的安全定向调用；没有则报告未运行。
+4. **构建**：**新旧贸易均严禁执行 `yarn build`**（避免触发全量桌面打包或重型构建导致卡死）。默认以类型检查 + 定向 lint 收口；仅在新建大模块、改打包配置或用户显式要求验证构建产物时，执行安全的纯 Web 轻量构建脚本（如 `yarn browser:build` 或非打包型 `vite build`）。只读限制禁止产物写入时不运行，明确记录原因，不改脚本绕过限制。
 5. **相关烟测**：按本次改动及影响选择列表、详情、弹窗、Tab 等真实路径，不为不存在的页面新增测试路径。列表改动重点验证列偏好恢复、列宽调整与保存；只在获准的本地/测试环境执行，生产环境不提交写请求。需浏览器时由主 Agent 使用可用浏览器能力验证并交回证据，不自行派发代理。
 6. **归因与回退**：区分本次错误、已证实的历史错误和无法归因的错误；按文件/位置交原实现负责人修正。只跑并报告，不自行修复；历史错误仍如实列出，不能把失败命令标成通过。
 

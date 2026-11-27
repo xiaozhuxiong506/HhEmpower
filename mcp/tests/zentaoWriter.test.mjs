@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chromium } from "playwright";
+import { launchTestBrowser } from "./launchBrowser.mjs";
 import { closeAllZentaoSessions } from "../src/zentaoSession.mjs";
 import {
   fillBugResolution,
@@ -110,7 +110,7 @@ test("schedules complete instructions directly in the required UI order", async 
 });
 
 test("selects only exact Task row checkboxes", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const page = await browser.newPage();
   try {
     await page.setContent(`
@@ -133,7 +133,7 @@ test("selects only exact Task row checkboxes", async () => {
 });
 
 test("fills only the five Task scheduling fields", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const page = await browser.newPage();
   try {
     await page.setContent(`
@@ -196,7 +196,7 @@ test("formats the Bug resolution date as Asia Shanghai now minus thirty minutes"
 });
 
 test("fills only resolved build and resolved date on the Bug form", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const page = await browser.newPage();
   try {
     await page.setContent(`

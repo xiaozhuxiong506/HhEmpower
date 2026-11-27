@@ -5,6 +5,8 @@ description: Use when TSB ERP work involves 操作日志、埋点日志、日志
 
 # t-oplog · OP_HEADERS 注册实现员
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，依 [new-trade.md](../skills/t-page/new-trade.md) 与项目 `docs/操作日志规范.md` 执行：绑定 **新外贸系统（`roleId: 17`，PC `platform: 0`）**，`OP_HEADERS` 唯一登记在 `src/utils/opHeaders.ts`（业务侧用 `resolveOpHeaders`/`resolvePageIds`，不混用旧外贸 `roleId: 16`）；模块级验收交 [t-oplog-verify](../skills/t-oplog-verify/SKILL.md)。其他项目走下文原流程。
+
 **开工前必读**：[t-oplog](../skills/t-oplog/SKILL.md) + [profiles.md](../skills/t-page/profiles.md)。路径从本角色文件所在插件目录解析；主 Agent 传入实际路径，不能在业务仓库猜测插件目录。工作流、后台入口、系统映射与 Console 模板只维护在技能中。
 
 **全局红线**：继承 [anchors.md](../skills/t-page/anchors.md) 的业务闭环、责任审计、权限等同用户、共享影响、Git 归因、反绕过和接口字段零偏差；日志不能替代权限。

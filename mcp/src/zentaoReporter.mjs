@@ -26,21 +26,57 @@ function summaryCounts(result, scene, system) {
     .filter(item => item.scene === scene).length;
 }
 
+function isScreenshotOnlyIssue(readIssues = []) {
+  return readIssues.length > 0 && readIssues.every(issue => issue.includes("截图"));
+}
+
+function appendCollectionAudit(lines, result) {
+  const workItems = result.workItems || [];
+  const stats = result.collectionStats;
+  if (!workItems.length && !stats) return;
+
+  const completeCount = stats?.completeCount
+    ?? workItems.filter(item => item.readStatus === "complete").length;
+  const screenshotPendingCount = stats?.screenshotPendingCount
+    ?? workItems.filter(item => item.readStatus === "partial" && isScreenshotOnlyIssue(item.readIssues)).length;
+  const partialCount = stats?.partialCount
+    ?? workItems.filter(item => item.readStatus === "partial" && !isScreenshotOnlyIssue(item.readIssues)).length;
+  const failedItems = workItems.filter(item => item.readStatus === "failed");
+  const failedCount = stats?.failedCount ?? failedItems.length;
+  const durationLabel = typeof stats?.durationMs === "number"
+    ? ` · 耗时 ${(stats.durationMs / 1000).toFixed(1)}s`
+    : "";
+
+  lines.push("## 采集对账", "");
+  lines.push(
+    `- 采集覆盖：共 ${workItems.length} 单（Task ${result.taskCount || 0} · Bug ${result.bugCount || 0}）｜完整 ${completeCount} · 含截图待读图 ${screenshotPendingCount} · 部分读取 ${partialCount} · 读取失败 ${failedCount}${durationLabel}`
+  );
+  if (failedItems.length) {
+    const failedSummary = failedItems
+      .map(item => `#${item.id || "未知"}（${(item.readIssues || ["读取失败"])[0]}）`)
+      .join("；");
+    lines.push(`- 失败明细：${failedSummary}`);
+  }
+  lines.push("");
+}
+
 function appendSummary(lines, result) {
+  appendCollectionAudit(lines, result);
   lines.push("## 禅道工作项摘要", "");
-  lines.push("| 场景 | 贸易系统 | 展厅系统 | 待确认 | 合计 |");
-  lines.push("|---|---:|---:|---:|---:|");
+  lines.push("| 场景 | 新贸易系统 | 旧贸易系统 | 展厅系统 | 待确认 | 合计 |");
+  lines.push("|---|---:|---:|---:|---:|---:|");
   for (const scene of ["禅道需求", "禅道Bug"]) {
-    const trade = summaryCounts(result, scene, "贸易系统");
+    const newTrade = summaryCounts(result, scene, "新贸易系统");
+    const oldTrade = summaryCounts(result, scene, "旧贸易系统");
     const hall = summaryCounts(result, scene, "展厅系统");
     const unknown = summaryCounts(result, scene, "待确认");
-    lines.push(`| ${scene} | ${trade} | ${hall} | ${unknown} | ${trade + hall + unknown} |`);
+    lines.push(`| ${scene} | ${newTrade} | ${oldTrade} | ${hall} | ${unknown} | ${newTrade + oldTrade + hall + unknown} |`);
   }
   lines.push("");
 }
 
 function appendDeveloperTable(lines, system, moduleGroup) {
-  lines.push(`## ${system} · ${moduleGroup.module}`, "");
+  lines.push(`## ${system} · ${moduleGroup.projectType} · ${moduleGroup.module}`, "");
   lines.push(`| ${DEVELOPER_TABLE_COLUMNS.join(" | ")} |`);
   lines.push(`|${DEVELOPER_TABLE_COLUMNS.map(() => "---").join("|")}|`);
 
@@ -66,6 +102,26 @@ function appendDeveloperTable(lines, system, moduleGroup) {
     lines.push(`- 待确认项：${cell(workItem.pendingQuestions, "无")}`);
     lines.push(`- 所属项目/产品：${cell(workItem.project)} / ${cell(workItem.product)}`);
     lines.push(`- 创建者：${cell(workItem.creator)}`, "");
+    if (workItem.readStatus) {
+      const screenshotOnly = workItem.readStatus === "partial" && isScreenshotOnlyIssue(workItem.readIssues);
+      const imageCount = (workItem.images || []).length;
+      const label = screenshotOnly
+        ? `文本完整（含 ${imageCount} 张截图待视觉核验）`
+        : ({ complete: "读取完整", partial: "部分读取", failed: "读取失败" }[workItem.readStatus] || "待核对");
+      lines.push(`- 读取状态：${label}`);
+      lines.push(`- 读取问题：${cell(workItem.readIssues, "无")}`);
+    }
+    lines.push(`- 原始描述：${cell(workItem.description, "未读取或未提供")}`);
+    if (workItem.content) lines.push(`- 原始内容：${cell(workItem.content)}`);
+    if (workItem.remarks) lines.push(`- 备注原文：${cell(workItem.remarks)}`);
+    for (const entry of workItem.history || []) {
+      lines.push(`- 历史备注：${cell(entry.time, "时间未显示")} · ${cell(entry.author, "作者未显示")} · ${cell(entry.text, "截图备注")}`);
+      for (const image of entry.images || []) lines.push(`  - 截图链接：${cell(image.url)} ${cell(image.alt, "")}`);
+    }
+    for (const image of workItem.images || []) {
+      lines.push(`- 截图链接：${cell(image.url)} ${cell(image.alt, "")}`);
+    }
+    lines.push("");
   }
 }
 

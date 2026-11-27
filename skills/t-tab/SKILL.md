@@ -5,6 +5,8 @@ description: Use when adding or changing TSB ERP Tab 行为、activeTab、只读
 
 # t-tab
 
+> **系统分流**：先经 [t-page 的项目分流](../t-page/SKILL.md#项目分流) 确认所属系统。命中新贸易（`tsb-new-trade-erp-pc`）时，遵循 [new-trade.md](../t-page/new-trade.md) 并按 [progress.md](../t-page/progress.md) 实时反馈进度：保留显隐与可编辑性分离、改数据按钮行为矩阵与只读态保护原则，具体 Tab 与 guard 实现以目标项目 `docs/` 及同页源码为准；其他项目按原规则执行。
+
 本 skill 处理 Tab、弹窗、抽屉内的显隐和可编辑性。字段设置读 [../t-field/SKILL.md](../t-field/SKILL.md)，权限显隐读 [../t-auth/SKILL.md](../t-auth/SKILL.md)。
 
 涉及保存、确认、删除、审核、反审、作废、关闭、提交或状态流转时，先读 [../t-page/anchors.md#erp-闭环感知关卡](../t-page/anchors.md#erp-闭环感知关卡)，确认业务闭环、责任归属、权限边界和日志链路。

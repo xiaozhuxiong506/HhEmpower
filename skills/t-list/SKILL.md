@@ -5,6 +5,8 @@ description: Use when building or changing 构建或修改 TSB ERP 主单列表�
 
 # t-list
 
+> **系统分流**：先经 [t-page 的项目分流](../t-page/SKILL.md#项目分流) 确认所属系统。命中新贸易（`tsb-new-trade-erp-pc`）时，遵循 [new-trade.md](../t-page/new-trade.md) 并按 [progress.md](../t-page/progress.md) 实时反馈进度：保留主单边界、写操作闭环与必问原则，列表组件、表格 Hook、列配置与查询栏以目标项目 `docs/` 及同模块最新列表页为准，不套用旧贸易 `ThSearch`/`ThToolbar`/`useGridPreferences`；其他项目按原流程执行。
+
 ## 主单边界
 
 - 主单行操作、批量操作、导出、删除、提交、审核、状态流转等写操作先按 [anchors.md#erp-闭环感知关卡](../t-page/anchors.md#erp-闭环感知关卡) 判断业务闭环、责任和权限边界。

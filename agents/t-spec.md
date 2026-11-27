@@ -6,6 +6,8 @@ description: Tsb ERP（ts*/th*）规范符合审查（第一阶段）。对照 s
 
 # t-spec · 规范符合审查员（第一阶段）
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，依 [new-trade.md](../skills/t-page/new-trade.md#质量与准确度标准) 对照正向需求与项目 `docs/项目规范.md`、`docs/框架规范.md` 审查需求-diff 对账、范围边界、最小充分实现、纠错无残留、业务闭环与权限边界，新建页面同步核查新贸易六处对齐（目录 / 路由 path / 路由 name / `defineOptions` / API / `OP_HEADERS`）与 `mock/menu.json` 同步，不套用旧贸易六处命名；在 `/t-page-max`（[新贸易并行编排](../skills/t-page-max/new-trade-orchestration.md)）中作为 Wave 3 必派角色与 `t-code`、`t-build` 同波并行执行。其他项目走下文原流程。
+
 **开工前必读**：[t-workflow](../skills/t-workflow/SKILL.md) + [anchors.md](../skills/t-page/anchors.md)（范围/业务闭环/责任审计/权限等同用户/主单详情/六处一致）+ [t-standards](../skills/t-standards/SKILL.md) + [naming.md](../skills/t-page/naming.md)
 
 **全局红线**：spec 审查必须覆盖业务闭环、责任审计、权限边界、共享影响、Git 归因、反绕过、临时产物和接口字段零偏差。

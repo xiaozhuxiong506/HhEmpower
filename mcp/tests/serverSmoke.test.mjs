@@ -58,6 +58,7 @@ test("MCP server exposes Zentao, Torna, and read-only DingTalk tools", async () 
         tasks: [
           {
             id: "201",
+            project: "TSBERP1.0-PC",
             title: "采购订单产品资料字段错误",
             description: "供应商选择后采购单字段未刷新"
           }
@@ -66,7 +67,7 @@ test("MCP server exposes Zentao, Torna, and read-only DingTalk tools", async () 
     });
     const text = callResult.content.map(item => item.text || "").join("\n");
     assert.match(text, /采购模块/);
-    assert.match(text, /t-mod-采购模块/);
+    assert.match(text, /t-mod-旧贸易系统-PC-采购模块/);
 
     const workItemResult = await client.callTool({
       name: "zentao_analyze_work_items",
@@ -86,8 +87,11 @@ test("MCP server exposes Zentao, Torna, and read-only DingTalk tools", async () 
     });
     const workItemText = workItemResult.content.map(item => item.text || "").join("\n");
     assert.match(workItemText, /禅道Bug/);
-    assert.match(workItemText, /贸易系统/);
+    assert.match(workItemText, /旧贸易系统/);
     assert.match(workItemText, /详细处理方案与对应位置/);
+    const workItemAnalysis = JSON.parse(workItemResult.content[1].text);
+    assert.equal(workItemAnalysis.agentPlan.length, 0);
+    assert.ok(workItemAnalysis.workItems[0].pendingQuestions.includes("项目类型待确认"));
   } finally {
     await client.close();
   }

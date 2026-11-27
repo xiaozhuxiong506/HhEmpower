@@ -22,12 +22,13 @@ description: Use when TSB ERP work needs 接口文档、API 文档、查接口�
 
 | 系统 | `projectId` | 项目文档 |
 | --- | --- | --- |
-| 贸易系统 | `RqXBwzEl` | `http://docs.internal.tsb.com/#/project/doc/RqXBwzEl` |
+| 新贸易系统（贸易系统 v2.0） | `jP81wzqA` | `http://docs.internal.tsb.com/#/project/doc/jP81wzqA` |
+| 贸易系统（旧贸易） | `RqXBwzEl` | `http://docs.internal.tsb.com/#/project/doc/RqXBwzEl` |
 | 展厅系统 | `kpX9MXr1` | `http://docs.internal.tsb.com/#/project/doc/kpX9MXr1` |
 | 小竹熊平台-商城系统 | `57zLZ8Qw` | `http://docs.internal.tsb.com/#/project/doc/57zLZ8Qw` |
 | 小竹熊平台-平台系统 | `m32QA20r` | `http://docs.internal.tsb.com/#/project/doc/m32QA20r` |
 
-项目判定顺序：用户明确指定 > [t-page/profiles.md](../t-page/profiles.md) 的源码画像证据 > 当前仓库唯一证据。无法唯一确定时先问，不得猜。
+项目判定顺序：用户明确指定 > [t-page/profiles.md](../t-page/profiles.md#第一步判定所属系统) 的 `package.json.name` 归属证据（`tsb-new-trade-erp-pc` 新贸易 / `tsb-erp` 旧贸易 / `tsb-hall-user` 展厅）> 当前仓库唯一证据。无法唯一确定时先问，不凭猜测。命中新贸易时，先核对目标项目 `docs/` 确认接口归属与业务目录，不将旧贸易路径直接套给新贸易。
 
 ## Torna 检索
 

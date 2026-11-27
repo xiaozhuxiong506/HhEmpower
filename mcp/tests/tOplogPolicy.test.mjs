@@ -103,7 +103,7 @@ async function runConsole(system, token = "Bearer test-only-token") {
   return { requests, result };
 }
 
-for (const [system, expectedRole] of [["TSBERP", 16], ["HALLERP", 14]]) {
+for (const [system, expectedRole] of [["TSBERP2", 17], ["TSBERP", 16], ["HALLERP", 14]]) {
   test(`Console sends ${system} logs to its own PC application`, async () => {
     const { requests, result } = await runConsole(system);
     await result;

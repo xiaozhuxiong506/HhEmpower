@@ -8,6 +8,8 @@ description: >-
 
 # 改动工作流（Tsb ERP 通用）
 
+> **系统分流**：先执行 [t-page 的项目分流](../t-page/SKILL.md#项目分流)。命中新贸易（`tsb-new-trade-erp-pc`）时，遵循 [new-trade.md](../t-page/new-trade.md) 并按 [progress.md](../t-page/progress.md) 实时反馈进度——蓝图、必问、纠错复原、批量样例确认与最小改动治理照常生效，技术规范与标准页对照以目标项目 `docs/` 为准，不使用旧贸易画像；其他项目和非页面改码任务继续执行下文工作流。
+
 > 总入口：[t-page](../t-page/SKILL.md) · 画像：[profiles.md](../t-page/profiles.md) · 锚点：[anchors.md](../t-page/anchors.md) · 细则：[reference.md](reference.md)
 
 ## 需求分析前置

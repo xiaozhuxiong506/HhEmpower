@@ -105,6 +105,7 @@ export async function selectExactWorkItemIds(scope, ids) {
 
 async function requireFields(scope, selector, fieldName) {
   const locator = scope.locator(selector);
+  await locator.first().waitFor({ state: "attached", timeout: 5000 }).catch(() => {});
   const count = await locator.count();
   if (count === 0) throw new Error(`Zentao batch edit field not found: ${fieldName}`);
   return Array.from({ length: count }, (_, index) => locator.nth(index));
@@ -133,11 +134,15 @@ export async function fillTaskBatchEdit(scope, { deadline, hours }) {
 
 async function clickVisible(scope, role, name, fallbackSelector) {
   const roleLocator = scope.getByRole?.(role, { name, exact: true });
-  if (roleLocator && await roleLocator.count()) {
-    await roleLocator.last().click();
-    return;
+  if (roleLocator) {
+    await roleLocator.first().waitFor({ state: "visible", timeout: 2500 }).catch(() => {});
+    if (await roleLocator.count()) {
+      await roleLocator.last().click();
+      return;
+    }
   }
   const fallback = scope.locator(fallbackSelector).filter({ hasText: name });
+  await fallback.first().waitFor({ state: "visible", timeout: 2500 }).catch(() => {});
   if (await fallback.count()) {
     await fallback.last().click();
     return;

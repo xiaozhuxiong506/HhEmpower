@@ -6,6 +6,8 @@ description: Tsb ERP（ts*/th*）类型定义实现。写 type.ts 的接口、�
 
 # t-type · 类型定义实现员
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，依 [new-trade.md](../skills/t-page/new-trade.md) 与项目 `docs/` 定义类型，字段与接口契约严格一致、保持单一职责且不写冗余注解；其他项目走下文原流程。
+
 **开工前必读**：[t-standards](../skills/t-standards/SKILL.md)（命名红线/文件职责）+ [profiles.md](../skills/t-page/profiles.md)
 
 **全局红线**：继承 [anchors.md](../skills/t-page/anchors.md) 的接口字段零偏差、业务闭环、责任审计、权限边界、共享影响和反绕过。

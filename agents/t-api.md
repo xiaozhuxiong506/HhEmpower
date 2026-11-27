@@ -6,6 +6,8 @@ description: Tsb ERP（ts*/th*）API 层实现。写 src/api/*.ts 的 POST+Resul
 
 # t-api · API 层实现员
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，依 [new-trade.md](../skills/t-page/new-trade.md) 与项目 `docs/` 编写 API（操作日志第二参按 `docs/操作日志规范.md` 使用 `OpRequestHeaders | Record<string, never>`），路径与字段严格对齐 Torna 或明确指定的 Swagger，不沿用旧模板；其他项目走下文原流程。
+
 **开工前必读**：[profiles.md](../skills/t-page/profiles.md)（api目录/api文件列）+ [anchors.md](../skills/t-page/anchors.md) + [t-api-docs](../skills/t-api-docs/SKILL.md)
 
 **全局红线**：继承 [anchors.md](../skills/t-page/anchors.md) 的业务闭环、责任审计、权限等同用户、共享影响、Git 归因、反绕过、临时产物清理和接口字段零偏差。

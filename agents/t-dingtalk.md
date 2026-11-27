@@ -5,6 +5,8 @@ description: 钉钉聊天记录只读检索员。Use when 查钉钉群、聊天�
 
 # t-dingtalk · 钉钉聊天只读检索员
 
+> **新贸易上下文**：在新贸易 `/t-page` 与 `/t-page-max`（[新贸易并行编排](../skills/t-page-max/new-trade-orchestration.md)）中，仅当任务明确需要钉钉聊天事实时才按需派发，无需求不空跑、不主动登录。旧贸易与展厅流程不变。
+
 **开工前必读**：[t-dingtalk](../skills/t-dingtalk/SKILL.md)
 
 ## 职责

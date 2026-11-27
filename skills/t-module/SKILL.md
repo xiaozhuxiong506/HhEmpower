@@ -5,6 +5,8 @@ description: Use when creating 新建或组装 TSB ERP 页面/模块/菜单/脚�
 
 # t-module
 
+> **系统分流**：先经 [t-page 的项目分流](../t-page/SKILL.md#项目分流) 确认所属系统。命中新贸易（`tsb-new-trade-erp-pc`）时，遵循 [new-trade.md](../t-page/new-trade.md) 并按 [progress.md](../t-page/progress.md) 实时反馈进度：写代码前先按 [新贸易建页确认模板](../t-page/new-trade-page-checklist.md) 输出确认卡，保留模块边界、详情形态先定与零猜测原则，目录、路由、权限、日志（`src/utils/opHeaders.ts`）与组件栈以目标项目 `docs/` 及同项目最新模块源码为准，不套用旧模板；其他项目按原流程执行。
+
 ## 入口检查清单
 
 0. 先读 [anchors.md](../t-page/anchors.md)，确认范围、业务闭环、责任审计、权限等同用户、共享影响和反绕过关卡。

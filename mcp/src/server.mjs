@@ -34,6 +34,28 @@ const server = new Server(
   }
 );
 
+const imageSchema = {
+  type: "array",
+  items: { type: "object", properties: { url: { type: "string" }, alt: { type: "string" } }, required: ["url"] }
+};
+
+const readingProperties = {
+  history: {
+    type: "array",
+    items: {
+      type: "object",
+      properties: {
+        id: { type: "string" }, author: { type: "string" },
+        time: { type: "string" }, text: { type: "string" }, images: imageSchema
+      },
+      required: ["text"]
+    }
+  },
+  images: imageSchema,
+  readStatus: { type: "string", enum: ["complete", "partial", "failed"] },
+  readIssues: { type: "array", items: { type: "string" } }
+};
+
 const tools = [
   {
     name: "torna_search_api",
@@ -292,7 +314,7 @@ const tools = [
   {
     name: "zentao_collect_assigned_tasks",
     description:
-      "自动打开禅道，进入仪表盘/指派给我任务列表，将分页尝试改为 2000，逐个打开任务并提取任务 ID、URL、标题、内容、备注、任务描述，然后按采购/销售等模块分类并生成保留原文事实源、业务闭环、责任审计和权限边界的多 agent 执行包。",
+      "采集指派给我的禅道任务，保留任务原文及项目、产品名称，按系统版本、PC/API/APP 项目类型和模块分类，仅为归属明确的 PC 工单生成开发交接包。",
     inputSchema: {
       type: "object",
       properties: {
@@ -334,13 +356,13 @@ const tools = [
   {
     name: "zentao_analyze_tasks",
     description:
-      "对已采集的禅道任务 JSON 做模块分类并生成保留原文事实源、业务闭环、责任审计和权限边界的多 agent 执行包，不打开浏览器。",
+      "不打开浏览器，按系统版本、PC/API/APP 项目类型和模块分析禅道任务；仅为归属明确的 PC 工单生成保留原文的开发交接包。",
     inputSchema: {
       type: "object",
       properties: {
         tasks: {
           type: "array",
-          description: "任务列表，每项可包含 id/url/title/content/remarks/description",
+          description: "任务列表，保留 id/url/title/content/remarks/description 及用于归属判断的 project/product 原文。",
           items: {
             type: "object",
             properties: {
@@ -349,7 +371,10 @@ const tools = [
               title: { type: "string" },
               content: { type: "string" },
               remarks: { type: "string" },
-              description: { type: "string" }
+              description: { type: "string" },
+              project: { type: "string" },
+              product: { type: "string" },
+              ...readingProperties
             },
             required: ["title"]
           }
@@ -361,7 +386,7 @@ const tools = [
   {
     name: "zentao_collect_assigned_work_items",
     description:
-      "使用一个共享禅道登录会话采集指派给我的 Task 和 Bug，列表页每页固定尝试 2000 条；识别[禅道需求]/[禅道Bug]、贸易/展厅系统、代码模块、共享影响和待确认项，输出紧凑总览表与逐条详细处理方案（方案在对应代码上方，不进表格）。",
+      "使用一个共享禅道登录会话采集指派给我的 Task 和 Bug，列表页每页固定尝试 2000 条；按新贸易、旧贸易、展厅及 PC/API/APP 项目类型分组，输出紧凑总览表与逐条处理方案。",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -382,7 +407,7 @@ const tools = [
   {
     name: "zentao_analyze_work_items",
     description:
-      "不打开浏览器，分析已采集的禅道 Task/Bug JSON；按系统和代码模块分组，输出紧凑总览表与逐条详细处理方案小节（方案在对应代码上方），含代码位置、共享影响与待确认项。",
+      "不打开浏览器，按系统版本、PC/API/APP 项目类型和代码模块分析已有 Task/Bug JSON；PC 经 t-page 按目标仓库交接，新贸易走 docs，旧贸易与展厅保留原流程，API/APP 和待确认项单独列出。",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -406,7 +431,8 @@ const tools = [
               deadline: { type: "string" },
               status: { type: "string" },
               priority: { type: "string" },
-              severity: { type: "string" }
+              severity: { type: "string" },
+              ...readingProperties
             },
             required: ["kind", "title"]
           }

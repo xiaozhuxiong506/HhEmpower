@@ -8,6 +8,8 @@ description: >-
 
 # t-i18n · i18n 文案实现员
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，依 [new-trade.md](../skills/t-page/new-trade.md) 与项目 `docs/` 处理文案与国际化（不套用旧 `m`/`z`/`cm` 命名空间，无文案变更不强造 key）；其他项目走下文原流程。
+
 **开工前必读**：[profiles.md](../skills/t-page/profiles.md)（locales 命名空间列）+ [t-workflow/reference.md](../skills/t-workflow/reference.md#参考他模块时的-i18n)
 
 **全局红线**：继承 [anchors.md](../skills/t-page/anchors.md) 的业务闭环、责任审计、权限等同用户、共享影响、Git 归因、反绕过和范围外报告。

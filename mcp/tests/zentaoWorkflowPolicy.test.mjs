@@ -22,7 +22,7 @@ test("developer report groups by system and module with handling plan last", () 
       kind: "task",
       id: "100",
       title: "采购单新增字段",
-      project: "TSBERP一期",
+      project: "TSBERP1.0-PC",
       product: "TSBERP1.0",
       creator: "张三",
       assignee: "黄河",
@@ -37,6 +37,7 @@ test("developer report groups by system and module with handling plan last", () 
       title: "订单出库打印缺少参数",
       product: "TSBERP1.0",
       creator: "林彦林",
+      project: "TSBERP1.0-PC",
       module: "库存仓储模块",
       sharedImpact: ["出库模块", "调拨模块"]
     }
@@ -52,16 +53,37 @@ test("developer report groups by system and module with handling plan last", () 
     "共享影响",
     "处理人/截止"
   ]);
-  assert.match(markdown, /\| 禅道需求 \| 1 \| 0 \| 0 \| 1 \|/);
-  assert.match(markdown, /\| 禅道Bug \| 1 \| 0 \| 0 \| 1 \|/);
-  assert.match(markdown, /## 贸易系统 · 采购模块/);
-  assert.match(markdown, /## 贸易系统 · 库存仓储模块/);
+  assert.match(markdown, /\| 禅道需求 \| 0 \| 1 \| 0 \| 0 \| 1 \|/);
+  assert.match(markdown, /\| 禅道Bug \| 0 \| 1 \| 0 \| 0 \| 1 \|/);
+  assert.match(markdown, /## 旧贸易系统 · PC · 采购模块/);
+  assert.match(markdown, /## 旧贸易系统 · PC · 库存仓储模块/);
   assert.match(markdown, /\[9328\]\(http:\/\/example\/bug-view-9328\.html\)/);
   const header = markdown.split("\n").find(line => line.includes("| 标题 |"));
   assert.ok(header.endsWith("| 处理人/截止 |"));
   assert.doesNotMatch(header, /HEAD|工作区|Git 最近修改者|详细处理方案/);
   assert.match(markdown, /### #9328 .*（禅道Bug）/);
   assert.match(markdown, /- 详细处理方案与对应位置：/);
+});
+
+test("developer report retains API APP and unknown groups separately from PC", () => {
+  const analysis = analyzeZentaoWorkItems([
+    { id: "1", project: "TSBERP2.0-PC" },
+    { id: "2", project: "TSBERP2.0-API" },
+    { id: "3", project: "TSBERP2.0-APP" },
+    { id: "4", project: "TSBERP2.0" },
+    { id: "5", project: "TSBERP1.0-PC" },
+    { id: "6", project: "HALLERP1.0-PC" }
+  ].map(item => ({ ...item, kind: "task", title: "采购单调整", module: "采购模块" })));
+  const markdown = formatZentaoWorkItemAnalysisMarkdown(analysis);
+
+  assert.match(markdown, /\| 禅道需求 \| 4 \| 1 \| 1 \| 0 \| 6 \|/);
+  for (const type of ["PC", "API", "APP", "待确认"]) {
+    assert.ok(markdown.includes(`## 新贸易系统 · ${type} · 采购模块`));
+  }
+  for (let id = 1; id <= 6; id++) {
+    assert.ok(markdown.includes(`### #${id} `));
+  }
+  assert.equal(analysis.agentPlan.length, 3);
 });
 
 test("developer report escapes table-breaking source text", () => {
@@ -78,6 +100,31 @@ test("developer report escapes table-breaking source text", () => {
   assert.match(markdown, /A \\\| B 第二行/);
 });
 
+test("developer report retains reading failures and every history remark", () => {
+  const markdown = formatZentaoWorkItemAnalysisMarkdown(analyzeZentaoWorkItems([
+    {
+      id: "12", title: "采购列表调整", project: "TSBERP2.0-PC", readStatus: "partial", content: "打开列表后保存，观察错误提示",
+      readIssues: ["历史未加载完"], images: [{ url: "http://example/evidence.png", alt: "补充截图" }],
+      history: [
+        { author: "张三", time: "2026-10-18 09:00", text: "列表和详情都增加字段" },
+        { author: "李四", time: "2026-10-19 10:00", text: "更正：本次仅调整列表" }
+      ]
+    },
+    { id: "13", title: "采购弹窗调整", project: "TSBERP2.0-PC", readStatus: "failed", readIssues: ["详情未打开"] },
+    { id: "14", kind: "bug", title: "采购保存错误", project: "TSBERP2.0-PC", readStatus: "complete", content: "打开采购单后保存" }
+  ]));
+  assert.match(markdown, /读取状态：部分读取/);
+  assert.match(markdown, /读取状态：读取失败/);
+  assert.match(markdown, /原始描述：未读取或未提供/);
+  assert.match(markdown, /2026-10-18 09:00 · 张三 · 列表和详情都增加字段/);
+  assert.match(markdown, /2026-10-19 10:00 · 李四 · 更正：本次仅调整列表/);
+  assert.match(markdown, /历史未加载完/);
+  assert.match(markdown, /详情未打开/);
+  assert.match(markdown, /http:\/\/example\/evidence\.png/);
+  assert.match(markdown, /原始内容：打开列表后保存，观察错误提示/);
+  assert.doesNotMatch(markdown, /原始描述：无描述/);
+});
+
 test("t-zentao requires one unified collection and normalized developer output", () => {
   const skill = readRepoFile("skills/t-zentao/SKILL.md");
 
@@ -90,6 +137,14 @@ test("t-zentao requires one unified collection and normalized developer output",
   assert.match(skill, /当前分支/);
   assert.match(skill, /不要固定输出仓库路径、HEAD、工作区状态、文件级 Git 最近修改者/);
   assert.match(skill, /详细处理方案与对应位置/);
+  assert.match(skill, /Playwright/);
+  assert.match(skill, /完整标题/);
+  assert.match(skill, /全部历史记录中的备注/);
+  assert.match(skill, /作者、时间和原文/);
+  assert.match(skill, /partial.*failed.*不得进入自动开发执行包/);
+  assert.match(skill, /当前有效需求/);
+  assert.match(skill, /前端改动点/);
+  assert.match(skill, /验收点/);
 });
 
 test("t-zentao hard-gates shared components scheduling and Bug resolution", () => {

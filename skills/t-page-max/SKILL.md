@@ -5,7 +5,11 @@ description: Use when 用户在 TSB ERP 页面任务中使用 /t-page-max，或�
 
 # t-page-max
 
-先执行 [t-page 的项目分流](../t-page/SKILL.md#项目分流)。命中新贸易时按项目 `docs/` 规范完成任务；其他项目继续执行下文全量流程。
+先执行 [t-page 的项目分流](../t-page/SKILL.md#项目分流)（读取目标项目根目录 `package.json.name` 确认归属系统）：
+
+- **新贸易（`tsb-new-trade-erp-pc`）**：按 [progress.md](../t-page/progress.md) 实时回显双引鲸进度，转入 [新贸易总纲](../t-page/new-trade.md) 与 [新贸易并行编排](new-trade-orchestration.md)（共享上下文 + 按需四波次并行 + `t-spec`/`t-code`/`t-build` 并行终审），依据目标项目 `docs/` 完成交付，不进入下文旧贸易/展厅的 22 角色串行流程。
+- **旧贸易（`tsb-erp`）或展厅（`tsb-hall-user`）**：其他项目继续执行下文全量流程，原有触发方式与 22 角色阶段表保持不变。
+- **未命中三系统表**：标为「待确认」并询问用户，不凭前缀猜测。
 
 `/t-page-max + 任务` 是页面工作的全量入口。全部 22 个角色按阶段实际参与，无关角色也须自行核查后返回不适用。
 

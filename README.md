@@ -18,11 +18,13 @@
 
 | 能力 | 数量 | 说明 |
 | --- | ---: | --- |
-| Skills | 35 | 19 个 ERP 工作流技能，16 个钉钉专用技能 |
-| Subagents | 22 | `/t-page` 按需选择，`/t-page-max` 全员分阶段参与 |
+| Skills | 21 | ERP 工作流、操作日志验收、Git 日报生成与钉钉聊天只读查询 |
+| Subagents | 22 | 旧贸易/展厅：`/t-page` 按需、`/t-page-max` 22 角色全量；新贸易：`/t-page-max` 自动切换四波次并行与独立三审 |
 | Rules | 2 | 页面开发通用指引与钉钉聊天隐私边界 |
-| Commands | 5 | `/t-start` `/t-new-module` `/t-review` `/t-zentao-collect` `/t-dingtalk-read` |
+| Commands | 6 | `/t-start` `/t-new-module` `/t-review` `/t-zentao-collect` `/t-dingtalk-read` `/t-daily` |
 | 内置 MCP | 1 | Torna 接口文档、禅道任务、钉钉聊天记录只读能力 |
+
+完整钉钉技能单独保存在 [dingtalk/](dingtalk/README.md)，不在 ERP 插件的默认技能加载范围内。
 
 ## 工作流
 
@@ -67,14 +69,15 @@
 
 **规则可被验证** —— 多条件共同决定行为时，先整理行为矩阵，再用重叠条件、未知状态与返回顺序测试固定规则。
 
-## 双项目自适应
+## 三系统自动分流
 
-不写死项目路径。进入任务后读取 `package.json`、扫描 `src/views` 前缀，按[项目画像](skills/t-page/profiles.md)选择标准页、API 文件、`OP_HEADERS` 形态与 locales 命名空间。
+触发方式保持完全一致（`/t-page`、`/t-page-max`、`/t-start`、`/t-new-module`、`/t-review` 等旧触发方式不变）。进入任意任务后，AI 第一步读取项目根目录 `package.json.name`，按[项目画像](skills/t-page/profiles.md)自动锁定系统并隔离规范：
 
-| 项目 | 页面目录 | 标准页 | `OP_HEADERS` 形态 |
+| `package.json.name` | 系统 | 规范与标准源 | 进度与 `/t-page-max` 模式 |
 | --- | --- | --- | --- |
-| TradeErp | `src/views/ts*` | `tsMaterialOrdering` | `OP_HEADERS[页名][动作]` |
-| HallErp | `src/views/th*` | `thCustomerInfo` | `OP_HEADERS[PAGE{N}][AUTH{N}]` |
+| `tsb-new-trade-erp-pc` | **新贸易** | 目标项目 `docs/` + [新贸易总纲](skills/t-page/new-trade.md)（`opHeaders.ts` / `roleId=17`） | [实时双引鲸进度](skills/t-page/progress.md) · [四波次并行与独立三审](skills/t-page-max/new-trade-orchestration.md) |
+| `tsb-erp` | 旧贸易 | `src/views/ts*` · `tsMaterialOrdering` · `OP_HEADERS[页名][动作]`（`roleId=16`） | 原页面任务概览 · 原 22 角色全量流程（不动） |
+| `tsb-hall-user` | 展厅 | `src/views/th*` · `thCustomerInfo` · `OP_HEADERS[PAGE{N}][AUTH{N}]`（`roleId=14`） | 原页面任务概览 · 原 22 角色全量流程（不动） |
 
 ## 快速开始
 
@@ -110,10 +113,11 @@ HhEmpower/
 ├── .cursor-plugin/plugin.json       插件清单
 ├── agents/                          22 个专业 subagent
 ├── commands/                        5 个快捷命令
+├── dingtalk/                        16 个独立收纳的钉钉技能
 ├── mcp/                             内置只读 MCP 与构建产物
 ├── rules/                           页面指引与隐私边界
 ├── scripts/                         安装、同步、导出脚本
-├── skills/                          35 个专业 skill（见 skills/README.md）
+├── skills/                          20 个专业 skill（见 skills/README.md）
 ├── tests/                           调度行为回归场景
 ├── assets/logo.png                  插件图标
 ├── CHANGELOG.md                     版本记录
@@ -130,7 +134,7 @@ HhEmpower/
 
 ## 命名规范
 
-技术标识统一使用 `t-*`；`tsb-erp` 与 `tsb-hall-user` 是 ERP 项目的探测值，不属于插件命名。
+技术标识统一使用 `t-*`；`tsb-new-trade-erp-pc`、`tsb-erp` 与 `tsb-hall-user` 是 ERP 项目的探测值，不属于插件命名。
 
 ## 延伸阅读
 

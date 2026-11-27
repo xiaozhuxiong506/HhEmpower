@@ -41,6 +41,7 @@ $include = @(
     "assets",
     "agents",
     "commands",
+    "dingtalk",
     "rules",
     "skills",
     "tests",

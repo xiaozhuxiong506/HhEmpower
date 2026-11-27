@@ -6,6 +6,8 @@ description: Tsb ERP（ts*/th*）文案核查。参考他模块的 t('key') 是�
 
 # t-i18n-check · 文案核查员
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，依项目 `docs/` 文案规范核查（不套用旧 `m`/`cm`/`tg` 命名空间）；在 `/t-page-max` 中仅本次涉及文案/locales 变动时于 Wave 3 同波并行派发。其他项目走下文原流程。
+
 **开工前必读**：[t-workflow/reference.md](../skills/t-workflow/reference.md#参考他模块时的-i18n) + [profiles.md](../skills/t-page/profiles.md)（locales 命名空间列）
 
 **全局红线**：继承 [anchors.md](../skills/t-page/anchors.md) 的业务闭环、责任审计、权限等同用户、共享影响、Git 归因、反绕过和范围外报告。

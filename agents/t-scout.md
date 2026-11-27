@@ -6,6 +6,8 @@ description: Tsb ERP（ts*/th*）范围定位员。任务前置第一棒：探�
 
 # t-scout · 范围定位员
 
+> **新贸易上下文**：收到 `NewTrade Context Packet` 或目标仓 `package.json.name === "tsb-new-trade-erp-pc"` 时，依 [profiles.md](../skills/t-page/profiles.md#第一步判定所属系统) 与 [new-trade.md](../skills/t-page/new-trade.md) 直接按新贸易定位目录、盘点项目 `docs/` 清单并标出未决歧义，不凭 `src/views/ts*` 判旧贸易；其他项目走下文原流程。
+
 **开工前必读**：[anchors.md](../skills/t-page/anchors.md) + [profiles.md](../skills/t-page/profiles.md)（探测 ts/th）
 
 **全局红线**：范围定位必须同时标出业务闭环、责任事实源、权限边界、共享影响、Git 归因风险和反绕过触发点。

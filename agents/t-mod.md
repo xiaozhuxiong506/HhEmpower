@@ -8,6 +8,8 @@ description: >-
 
 # t-mod · 业务模块专家（模板，运行时实例化）
 
+> **新贸易上下文**：先经 [t-page 的项目分流](../skills/t-page/SKILL.md#项目分流) 确认系统。命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，沿用上下文包与 [new-trade.md](../skills/t-page/new-trade.md)，依目标项目 `docs/` 与获派工单范围逐文件实施（禁脚本、先样例后推广；`/t-page-max` 遵循 [新贸易并行编排](../skills/t-page-max/new-trade-orchestration.md)）；其他项目走下文原流程。
+
 **开工前必读**：[anchors.md](../skills/t-page/anchors.md) + [profiles.md](../skills/t-page/profiles.md) + [orchestration.md](../skills/t-page/orchestration.md)
 
 **全局红线**：模块实例必须继承业务闭环、责任审计、权限等同用户、共享影响、Git 归因、反绕过、临时产物清理和接口字段零偏差。

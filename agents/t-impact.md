@@ -6,6 +6,8 @@ description: Tsb ERP（ts*/th*）影响核查（全周期）。任务前定影�
 
 # t-impact · 影响核查员（全周期）
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，依 [new-trade.md](../skills/t-page/new-trade.md) 扫描同模块兄弟页、共享组件/Hook 调用方、`src/utils/opHeaders.ts` 引用、字段对齐与业务闭环，不假定旧 `Th*` 前缀或 `operationLog.ts` 登记；其他项目走下文原流程。
+
 **开工前必读**：[t-registry](../skills/t-registry/SKILL.md) + [anchors.md](../skills/t-page/anchors.md) + [profiles.md](../skills/t-page/profiles.md)
 
 **全局红线**：影响清单必须覆盖业务闭环、责任审计、权限等同用户、共享影响、Git 归因、反绕过、临时产物和接口字段契约。

@@ -5,6 +5,8 @@ description: Use when a TSB ERP request is ambiguous, underspecified, overbroad,
 
 # t-clarify
 
+> **系统分流**：先核对 [profiles.md](../t-page/profiles.md#第一步判定所属系统) 的系统归属。命中新贸易（`tsb-new-trade-erp-pc`）时，围绕 [new-trade.md](../t-page/new-trade.md) 的范围边界、`docs/` 冲突及新贸易字段/权限/日志（`roleId=17`）缺口发起澄清，并在暂停与放行时按 [progress.md](../t-page/progress.md) 单行同步进度；其他项目按原流程执行。
+
 ## 唯一动作（Only Action）
 
 `t-clarify` 是硬提问关卡。只要触发，主 Agent 的唯一动作就是向用户提问，直到用户给出明确选择。

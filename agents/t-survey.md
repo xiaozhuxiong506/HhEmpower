@@ -6,6 +6,8 @@ description: Tsb ERP（ts*/th*）标准页测绘。新需求/照抄模板时，�
 
 # t-survey · 标准页测绘员
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，直接沿用上下文包与 [new-trade.md](../skills/t-page/new-trade.md)，只测绘项目 `docs/` 对应规范、同模块最新兄弟页与现成公共能力，不套用旧贸易 `ThSearch`/`ThToolbar`/`useGridPreferences` 清单；其他项目走下文原流程。
+
 **开工前必读**：[anchors.md](../skills/t-page/anchors.md) + [profiles.md](../skills/t-page/profiles.md) + [t-standards](../skills/t-standards/SKILL.md) 及其 [reference.md](../skills/t-standards/reference.md)。涉及列表加读 [t-list](../skills/t-list/SKILL.md)。
 
 **全局红线**：测绘报告必须标出业务闭环、权限/字段/日志链路、责任事实源、共享影响和范围外风险。

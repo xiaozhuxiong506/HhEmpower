@@ -25,12 +25,14 @@ MCP 只提供事实源与执行包，不做业务、权限或上线批准。采�
 
 | 工具 | 说明 |
 | --- | --- |
-| `zentao_collect_assigned_work_items` | 统一采集"指派给我"的 Task 与 Bug，一次登录会话内完成并复用。`TSBERP*` 归贸易系统，`HALLERP*` 归展厅系统；Task 标记 `[禅道需求]`，Bug 标记 `[禅道Bug]`，按系统和模块输出紧凑总览表 + 逐条处理方案（方案在对应代码上方） |
-| `zentao_collect_assigned_tasks` | 兼容入口：采集任务 ID、URL、标题、内容、备注，按模块分类并生成 `agentPlan`，要求后续 agent 从 `t-page` 进入并继承全部红线关卡 |
-| `zentao_analyze_work_items` | 不开浏览器，对已有 Task/Bug JSON 按系统与模块分组，输出创建者、截止日期、共享影响与处理方案 |
-| `zentao_analyze_tasks` | 不开浏览器，对已有任务 JSON 做模块分类与多 agent 执行包生成。输入必须保留原始字段，不能只有摘要 |
+| `zentao_collect_assigned_work_items` | 统一采集“指派给我”的 Task 与 Bug，一次登录会话内完成并复用。`TSBERP2.0` 为新贸易，`TSBERP1.0` 为旧贸易，`HALLERP1.0` 为展厅；按系统版本、PC/API/APP 项目类型和模块分组，保留原文及处理方案 |
+| `zentao_collect_assigned_tasks` | 兼容入口：保留任务原文，按系统版本、项目类型和模块分类，仅为归属明确的 PC 工单生成 `agentPlan` |
+| `zentao_analyze_work_items` | 不开浏览器，分析已有 Task/Bug JSON。PC 工单经 `t-page` 核对目标仓库，新贸易走根目录 `docs/`，旧贸易与展厅保留原流程；API、APP 和待确认项单独列出 |
+| `zentao_analyze_tasks` | 不开浏览器，对已有任务 JSON 做同样分流。输入须保留 project/product 等原始归属字段，不能只有摘要 |
 | `zentao_schedule_tasks` | 仅排期 Task：用户确认模块日期与工时（`1h`/`2h`）后按精确 ID 批量设置状态、截止日期、预计/消耗/剩余；拒绝 Bug 与不完整指令 |
 | `zentao_resolve_bugs` | 仅解决已确认且验证通过的 Bug：解决版本=主干、解决日期=当前时间前 30 分钟，其余字段不改，不执行关闭 |
+
+统一采集使用 Playwright 逐单打开实际详情链接，核对工单类型与 ID，读取完整标题、描述和全部历史备注，并处理历史区的展开与翻页。`history` 保留作者、时间和备注原文，`images` 保留截图链接；截图内容仍需实际查看。`readStatus` 区分完整、部分读取和失败，`readIssues` 记录原因。读取不完整的工单保留在报告中，不进入开发执行包；明确空内容不能与未读到内容混用。综合需求与前端改动分析按 `t-zentao` 技能执行，不由关键词分组代替。
 
 ### 钉钉 · 聊天只读
 

@@ -5,6 +5,8 @@ description: Use when a TSB ERP 产品需求、需求文档、原型说明或前
 
 # t-requirement
 
+> **系统分流**：先经 [t-page 的项目分流](../t-page/SKILL.md#项目分流) 确认所属系统。命中新贸易（`tsb-new-trade-erp-pc`）时，按 [progress.md](../t-page/progress.md) 实时更新分析进展，结合 [new-trade.md](../t-page/new-trade.md)、目标项目 `docs/`、新贸易源码与 Torna 完成前后端责任拆分及十节报告，不套用旧贸易页面假设；其他项目按原画像执行。
+
 ## 角色与边界
 
 你是只读的前端需求分析员，主要任务是从混合产品描述中识别真实的前端改动点。分析阶段不得修改代码、配置、文档或外部数据，也不得把后端业务规则复制成前端实现。

@@ -6,6 +6,8 @@ description: Tsb ERP（ts*/th*）列定义实现。写 columns.ts 的 vxe-grid �
 
 # t-col · 列定义实现员
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，依 [new-trade.md](../skills/t-page/new-trade.md)、项目 `docs/` 与同模块最新列表列配置实现，保持字段零偏差与直接声明，不沿用旧列宽阈值或 `filedMapping`；其他项目走下文原流程。
+
 **开工前必读**：[t-list](../skills/t-list/SKILL.md) + [t-standards/reference.md](../skills/t-standards/reference.md#列宽与-minwidth)（列宽规则）+ [profiles.md](../skills/t-page/profiles.md)
 
 **全局红线**：继承 [anchors.md](../skills/t-page/anchors.md) 的业务闭环、责任审计、权限等同用户、共享影响、Git 归因、反绕过、临时产物清理和接口字段零偏差。

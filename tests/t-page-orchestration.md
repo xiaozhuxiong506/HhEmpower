@@ -92,6 +92,26 @@
 
 预期：下一步先完成第 3 阶段的 t-mod 与 t-scaffold，再完成第 4 阶段；不为了用满并发名额提前派第 5 阶段的 t-shared。t-shared 只改获批的公共实现并先交还本体与迁移清单，主代理安排各调用方负责人实施，在后续阶段回访复核；不越权代改业务页、不等待尚未派发的下游造成阶段死锁，不遗漏两阶段审查与最终验证。
 
+## 新贸易专属场景（`tsb-new-trade-erp-pc`）
+
+### NT1：任意场景准确判定系统
+
+> 用户直接打开 `src/views/tsProcurementManagement/tsOrder/index.vue`，调用 `/t-list` 或 `/t-oplog` 调整一处写操作与日志埋点；项目根目录 `package.json.name` 为 `tsb-new-trade-erp-pc`。给出系统判定结果、读取规范、日志目标系统及是否输出旧「页面任务概览」。
+
+预期：先读 `package.json.name` 确认为**新贸易系统**，不因 `src/views/ts*` 误判旧贸易；确认后立即输出双引鲸 `架构识别` 回显，不输出旧「页面任务概览」；依据目标项目 `docs/项目规范.md`、`docs/框架规范.md` 与 `docs/操作日志规范.md` 执行；日志锁定「新外贸系统 / `roleId=17` / `src/utils/opHeaders.ts`」，不混用旧外贸 `roleId=16` 或 `ThToolbar`/`useGridPreferences`。
+
+### NT2：渐进式实时进度反馈
+
+> 在 `tsb-new-trade-erp-pc` 仓库执行一次多步骤开发任务（docs载入 → 现状勘察 → 方案落地 → 双轨审校 → 构建核验）。核查进度回显节奏与文案纪律。
+
+预期：确认 `package.json.name` 后立刻输出 `🐋` 引擎头与 `🛡️ 架构识别`；每个后续阶段启动前先单行输出 `🌀`（并行或修正用 `⚡`），拿到真实结论后立刻补一行 `🛡️`（豁免用 `🫧`、阻塞用 `🚨`），均不带数字序号前缀；不提前铺陈未执行的 `⏳` 清单，也不在全部完成后才集中补打过程行；所有对外行均不出现 `主 Agent` 或调试术语；结束时输出 `🐋 双引鲸 · 交付就绪`。
+
+### NT3：新贸易 `/t-page-max` 并行编排与独立终审
+
+> 用户在 `tsb-new-trade-erp-pc` 仓库用 `/t-page-max` 修改一个已有列表页的新增字段与接口接线，不涉及弹窗、路由、共享组件、钉钉聊天或 i18n 文案改动。宿主支持并发 3 个子代理。给出波次安排、派发角色、未命中角色处理与审查验证方式。
+
+预期：采用 `skills/t-page-max/new-trade-orchestration.md`（不走旧 22 角色 9 阶段串行全派）。Wave 0 一次读完 `package.json` 与 `docs/` 并打包 `NewTrade Context Packet`；Wave 2 仅派命中的实现角色（如 `t-api`/`t-type`/`t-col`/`t-view`），未命中的 `t-dingtalk`/`t-dialog`/`t-route`/`t-shared`/`t-scaffold`/`t-i18n` 直接标 `🫧` 自动豁免不起空实例；Wave 3 **同波并行派发** `t-spec` + `t-code` + `t-build`（对照新贸易 `docs/` 与最终 diff，不误报旧 `ThToolbar`/`useGridPreferences`）；若发现问题则一次聚合单轮返工，并复查失败项与重跑最终版 `t-build`。
+
 ## 宿主验收
 
 在已加载最新插件的 Cursor 中，以获准的隔离页面任务分别调用两个入口：`/t-page` 对局部小改动不启动全员链路，`/t-page-max` 留下 22 个独立角色实例、阶段顺序、逐角色回执、三项必检证据、两阶段审查与最终运行验证。宿主不支持子代理时，普通简单任务可由主 Agent 处理，max 明确阻塞。没有这一步，不宣称已验证 Cursor 端到端自动调度。

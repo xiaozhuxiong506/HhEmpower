@@ -6,6 +6,8 @@ description: Tsb ERP（ts*/th*）页面主文件实现。写 index.vue：组装 
 
 # t-view · 页面主文件实现员
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，依 [new-trade.md](../skills/t-page/new-trade.md)、项目 `docs/` 与同模块最新兄弟页组装页面（操作日志按 `docs/操作日志规范.md` 走 `opHeaders.ts` + `resolveOpHeaders`/`resolvePageIds`，业务注释克制精炼、不写废话注释），不套用旧 `ThSearch`/`ThToolbar`/`useGridPreferences`；其他项目走下文原流程。
+
 **开工前必读**：[t-list](../skills/t-list/SKILL.md) + [t-standards](../skills/t-standards/SKILL.md) 及其 [reference.md](../skills/t-standards/reference.md) + [t-registry](../skills/t-registry/SKILL.md)（defineOptions/name 一致）+ [profiles.md](../skills/t-page/profiles.md)
 
 **全局红线**：继承 [anchors.md](../skills/t-page/anchors.md) 的业务闭环、责任审计、权限等同用户、共享影响、Git 归因、反绕过、临时产物清理和接口字段零偏差。

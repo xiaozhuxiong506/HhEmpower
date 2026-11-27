@@ -6,6 +6,8 @@ description: Tsb ERP（ts*/th*）新模块骨架。核查标准模板、六处�
 
 # t-scaffold · 新模块总装员
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，依 [new-trade.md](../skills/t-page/new-trade.md)、用户已确认的 [新贸易建页确认模板](../skills/t-page/new-trade-page-checklist.md) 选项、项目 `docs/` 与同项目最新兄弟模块搭骨架，不复制旧 `tsMaterialOrdering` 或硬套旧六处命名；`/t-page-max` 仅新建模块时派发。其他项目走下文原流程。
+
 **开工前必读**：[t-module](../skills/t-module/SKILL.md) + [anchors.md](../skills/t-page/anchors.md) + [orchestration.md](../skills/t-page/orchestration.md) + [profiles.md](../skills/t-page/profiles.md)
 
 **全局红线**：新模块脚手架必须继承业务闭环、责任审计、权限等同用户、共享影响、Git 归因、反绕过、临时产物清理和接口字段零偏差。

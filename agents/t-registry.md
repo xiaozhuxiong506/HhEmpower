@@ -6,6 +6,8 @@ description: Tsb ERP（ts*/th*）登记更新。新模块完成后：更新 regi
 
 # t-registry · 登记更新员
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，依 [new-trade.md](../skills/t-page/new-trade.md)、项目 `docs/` 动态菜单机制与 `src/utils/opHeaders.ts` 复核可发现性，不套用旧 `operationLog.ts` 与 `useGridPreferences` 清单；`/t-page-max` 仅新增页面/路由/Tab 时派发。其他项目走下文原流程。
+
 **开工前必读**：[t-registry](../skills/t-registry/SKILL.md)（三层检测/登记流程/检测矩阵）+ [profiles.md](../skills/t-page/profiles.md)
 
 **全局红线**：继承 [anchors.md](../skills/t-page/anchors.md) 的业务闭环、责任审计、权限等同用户、共享影响、Git 归因、反绕过和范围外报告。

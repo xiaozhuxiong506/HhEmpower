@@ -5,6 +5,8 @@ description: Use when discovering, registering, or checking TSB ERP 路由、Tab
 
 # t-registry
 
+> **系统分流**：先经 [t-page 的项目分流](../t-page/SKILL.md#项目分流) 确认所属系统。命中新贸易（`tsb-new-trade-erp-pc`）时，遵循 [new-trade.md](../t-page/new-trade.md) 并按 [progress.md](../t-page/progress.md) 实时反馈进度：保留 L1/L2/L3 影响核查与共享影响确认边界，路由、动态菜单与页面发现以目标项目 `docs/` 及 `src/utils/opHeaders.ts` 为准；其他项目按原规则执行。
+
 本 skill 负责发现、登记和检查路由/Tab 影响范围；不替代 [t-workflow](../t-workflow/SKILL.md) 的改前决策，也不授权扩大修改范围。
 
 路由、菜单、隐藏路由、route registry 和 Tab 登记会影响权限入口、日志入口和业务闭环；修改前同时遵守 [../t-page/anchors.md](../t-page/anchors.md)。

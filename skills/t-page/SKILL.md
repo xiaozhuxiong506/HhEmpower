@@ -7,7 +7,13 @@ description: TSB ERP 页面任务统一入口与路由器。Use when 不确定�
 
 ## 项目分流
 
-先读取目标项目根目录 `package.json` 的 `name`。值为 `tsb-new-trade-erp-pc` 时，读取该项目根目录 `docs/` 中的规范，按文档完成当前任务，到此结束分流。其他项目继续执行下文原流程。
+进入本入口后，先按 [profiles.md](profiles.md#第一步判定所属系统) 读取目标项目根目录 `package.json` 的 `name` 确认归属系统：
+
+- 值为 `tsb-new-trade-erp-pc`（**新贸易系统**）时：立即转入 [new-trade.md](new-trade.md)，依据目标项目根目录 `docs/` 规范完成当前任务，并按 [progress.md](progress.md) 实时渐进输出双引鲸进度回显（确认系统即发首条反馈，每步切换即时单行更新，不攒到结尾集中输出），到此结束分流。若入口为 `/t-page-max`，同步采用 [新贸易并行编排](../t-page-max/new-trade-orchestration.md)。
+- 值为 `tsb-erp`（旧贸易）或 `tsb-hall-user`（展厅）时：其他项目继续执行下文原流程，不使用进度回显，原有触发方式与规则保持不变。
+- `package.json` 缺失、不可读或 `name` 不在表内时：标为「待确认」并向用户求证，不凭 `src/views/ts*`、`Th*`、`docs/` 等表象猜测。
+
+下文入口顺序、必读材料、技能路由、停止关卡和输出契约均属原流程，只约束旧贸易与展厅任务；新贸易任务不读取旧画像与旧技术规范，不输出页面任务概览，任务展示以进度回显为准。
 
 `/t-page + 任务` 是页面工作的按需入口。简单任务由主 Agent 直接处理，复杂任务按实际职责选择子代理；专业规范自动匹配，不要求用户逐个点名。
 
@@ -26,12 +32,15 @@ description: TSB ERP 页面任务统一入口与路由器。Use when 不确定�
 
 ## 必读材料
 
+新贸易任务只适用下表的 progress.md 行，其余材料属于旧贸易与展厅的原流程画像。
+
 | 文档 | 读取时机 |
 |------|----------|
 | [profiles.md](profiles.md) | 每个页面相关任务先读，用于判定 `ts` / `th` 画像和路径令牌。 |
 | [anchors.md](anchors.md) | 画像判定后读，用于范围、红线、共享影响、Git 归因、反绕过和标准源。 |
 | [naming.md](naming.md) | 涉及路由、菜单、组件、API、类型、i18n、权限、日志、`pageId` 或字段对齐时读。 |
 | [orchestration.md](orchestration.md) | 每次进入页面任务时读；确定按需分工、文件归属、必检证据与交付门禁。 |
+| [progress.md](progress.md) | 命中新贸易画像时读；按「双引鲸」规范输出实时进度回显。 |
 
 下表按实际需求和源码选择专业规范，与是否派发子代理无关。实现者与审查者须读取命中的 Skill 及其必要参考文件；不能只看 description，也不能因用户未提及而省略适用规范。
 
@@ -49,7 +58,8 @@ description: TSB ERP 页面任务统一入口与路由器。Use when 不确定�
 | 权限按钮、`hasAuth`、`v-auth`、`AUTH_CODES` | [t-auth](../t-auth/SKILL.md) |
 | 字段设置、字段对齐、`setField`、`sysRoleFiledCode` | [t-field](../t-field/SKILL.md) |
 | Tab、保存、编辑态、只读态 | [t-tab](../t-tab/SKILL.md) |
-| 操作日志、埋点日志、日志词库、日志核对、`OP_HEADERS`、`pageId` | [t-oplog](../t-oplog/SKILL.md) |
+| 操作日志、埋点日志、日志词库、`OP_HEADERS`、`pageId`、新增/迁移/配词库 | [t-oplog](../t-oplog/SKILL.md) |
+| 核对操作日志、验日志、模块日志验收、词库与代码对照、E2E 操作日志页 | [t-oplog-verify](../t-oplog-verify/SKILL.md) |
 | 路由、菜单、Tab 发现、`staticRoutes`、route registry | [t-registry](../t-registry/SKILL.md) |
 | 接口文档、API 文档、Torna、Swagger/OpenAPI、请求/响应参数 | [t-api-docs](../t-api-docs/SKILL.md) |
 | Zentao 任务收集、分析、分组、派发 | [t-zentao](../t-zentao/SKILL.md) |
@@ -71,7 +81,7 @@ description: TSB ERP 页面任务统一入口与路由器。Use when 不确定�
 
 ## 输出契约
 
-任何触发 `t-page` 的页面、路由、模块、列表、详情、弹窗、字段、权限或操作日志请求，都必须先输出一次固定的“页面任务概览”，再进入子 skill 路由。概览只报告当前页面/业务模块范围，不扩展为仓库级状态报告。
+原流程中触发 `t-page` 的页面、路由、模块、列表、详情、弹窗、字段、权限或操作日志请求，都必须先输出一次固定的“页面任务概览”，再进入子 skill 路由。概览只报告当前页面/业务模块范围，不扩展为仓库级状态报告。新贸易任务不输出页面任务概览，以 [progress.md](progress.md) 的进度回显作为任务展示，不叠加第二套概览。
 
 概览必须用 Markdown 列表逐行输出，每个字段独占一行；禁止把多个字段写在同一段落里（单个换行在聊天渲染时会被吞掉，导致全部挤成一段）。
 

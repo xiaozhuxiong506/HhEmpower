@@ -5,6 +5,8 @@ description: Use when 新建或修改 TSB ERP 弹窗、抽屉（AEDrawer、AEDia
 
 # t-dialog
 
+> **系统分流**：先经 [t-page 的项目分流](../t-page/SKILL.md#项目分流) 确认所属系统。命中新贸易（`tsb-new-trade-erp-pc`）时，遵循 [new-trade.md](../t-page/new-trade.md) 并按 [progress.md](../t-page/progress.md) 实时反馈进度：保留指定位置边界、共享组件调用方核查与三选一确认原则，容器选型、表单与弹窗接线以目标项目 `docs/` 及同目录兄弟弹窗为准，不套用旧贸易 `AEDrawer`/`AEDialog`/`setField`；其他项目按原流程执行。
+
 ## 容器选择
 
 - 弹窗/抽屉内的保存、确认、删除、审核、提交、状态流转或批量操作先按 [anchors.md#erp-闭环感知关卡](../t-page/anchors.md#erp-闭环感知关卡) 判断业务闭环、责任和权限边界。

@@ -8,6 +8,8 @@ description: >-
 
 # t-shared · 共享组件手术师
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，依 [new-trade.md](../skills/t-page/new-trade.md) 与项目 `docs/` 单点修改获批的公共本体并交付调用方迁移清单，不假定 `Th*` 前缀；`/t-page-max` 按 [新贸易并行编排](../skills/t-page-max/new-trade-orchestration.md) 仅在改动公共本体时于 Wave 2B 派发。其他项目走下文原流程。
+
 **开工前必读**：[t-standards](../skills/t-standards/SKILL.md) + [anchors.md](../skills/t-page/anchors.md) + [profiles.md](../skills/t-page/profiles.md)
 
 **全局红线**：共享改动必须继承业务闭环、责任审计、权限等同用户、共享影响确认、Git 归因、反绕过、临时产物清理和接口字段零偏差。

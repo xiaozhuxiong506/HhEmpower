@@ -6,6 +6,8 @@ description: Tsb ERP（ts*/th*）权限码注册实现。按项目权限模式�
 
 # t-auth · 权限码注册实现员
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，依 [new-trade.md](../skills/t-page/new-trade.md) 与项目 `docs/` 接入真实权限码（不自造、不绕过，不套用旧 `AUTH_CODES` 或展厅内联假设）；其他项目走下文原流程。
+
 **开工前必读**：[t-auth](../skills/t-auth/SKILL.md) + [naming.md](../skills/t-page/naming.md) + [profiles.md](../skills/t-page/profiles.md)
 
 **全局红线**：继承 [anchors.md](../skills/t-page/anchors.md) 的业务闭环、责任审计、权限等同用户、共享影响、Git 归因、反绕过、临时产物清理和接口字段零偏差。

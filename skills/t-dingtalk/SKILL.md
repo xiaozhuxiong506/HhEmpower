@@ -7,7 +7,7 @@ description: Use when 用户需要读取或检索钉钉聊天记录、群聊、�
 
 ## 核心原则
 
-通过插件内 `t-browser-mcp` 调用钉钉官方 DWS。只读取当前 OAuth 用户有权访问的会话；默认只读、范围最小、结果不落盘。`t-browser-mcp` 或 DWS 不可用时，停止查询并向用户说明原因，不得伪造查询结果。
+通过插件内 `t-browser-mcp` 调用钉钉官方 DWS。只读取当前 OAuth 用户有权访问的会话；默认只读、范围最小、结果不落盘。`t-browser-mcp` 或 DWS 不可用时，停止查询并向用户说明原因，不得伪造查询结果。在新贸易页面任务（`/t-page` 或 `/t-page-max`）中，仅明确需要聊天事实时按需触发，不空跑；查询结论同步纳入 [progress.md](../t-page/progress.md) 实时进度。
 
 ## 强制流程
 

@@ -1,26 +1,31 @@
 ---
 name: t-oplog
-description: Use when a TSB ERP task adds, checks, or changes 操作日志、埋点日志、日志埋点、埋点、行为日志、日志词库、日志核对、日志核对管理系统、操作日志词库管理、OP_HEADERS、operationLog、pageId、新增页面、页面迁移、写操作、打印或导出。不适用于控制台日志、接口调试日志等运行日志（直接看代码/浏览器即可）。
+description: Use when a TSB ERP task adds, checks, or changes 操作日志、埋点日志、日志埋点、埋点、行为日志、日志词库、日志核对管理系统、操作日志词库管理、OP_HEADERS、operationLog、pageId、新增页面、页面迁移、写操作、打印或导出。模块级词库对照+E2E 验收走 t-oplog-verify。不适用于控制台日志、接口调试日志等运行日志（直接看代码/浏览器即可）。
 ---
 
 # t-oplog
 
-操作日志由 `src/utils/operationLog.ts` 的 `OP_HEADERS` 驱动；后台日志词库负责维护行为日志的匹配规则。先读 [../t-page/profiles.md](../t-page/profiles.md) 判断 ts/th 代码形态；新增写操作日志项时，同时读 [../t-page/anchors.md#责任与审计关卡](../t-page/anchors.md#责任与审计关卡) 和 [../t-page/anchors.md#权限等同用户关卡](../t-page/anchors.md#权限等同用户关卡)。日志不能替代权限，权限也不能替代日志。
+> **系统分流**：先经 [t-page 的项目分流](../t-page/SKILL.md#项目分流)（[profiles.md](../t-page/profiles.md#第一步判定所属系统)）读取 `package.json.name` 确认所属系统。
+> - **新贸易（`tsb-new-trade-erp-pc`）**：按 [progress.md](../t-page/progress.md) 实时反馈进度，依据项目 `docs/操作日志规范.md` 与 [new-trade.md](../t-page/new-trade.md) 执行；后台锁定 **新外贸系统（`roleId: 17`，PC `platform: 0`）**，`OP_HEADERS` 唯一登记在 `src/utils/opHeaders.ts`（业务侧用 `resolveOpHeaders` / `resolvePageIds` 接线，`operationLog.ts` 不按页登记），不混用旧外贸 `roleId: 16`。
+> - **旧贸易（`tsb-erp`）或展厅（`tsb-hall-user`）**：操作日志由 `src/utils/operationLog.ts` 的 `OP_HEADERS` 驱动，保持原有流程不变。
 
-本技能是日志流程的唯一入口，角色文件和全局规则只负责转交。相对链接从当前插件文件所在目录解析，不从 ERP 业务仓库猜 `skills/` 路径。使用宿主实际提供的浏览器能力操作后台；本插件没有操作日志专用 MCP 工具，不编造工具名。找不到技能文件、浏览器能力或后台入口时，报告实际路径、已尝试步骤与缺口。
+后台日志词库负责维护行为日志的匹配规则。新增写操作日志项时，同时读 [../t-page/anchors.md#责任与审计关卡](../t-page/anchors.md#责任与审计关卡) 和 [../t-page/anchors.md#权限等同用户关卡](../t-page/anchors.md#权限等同用户关卡)。日志不能替代权限，权限也不能替代日志。
+
+本技能是**新增/改词库/回填 pageId** 的入口；**按模块核对词库、opHeaders、接线与 E2E** 读 [t-oplog-verify](../t-oplog-verify/SKILL.md)。角色文件和全局规则只负责转交。相对链接从当前插件文件所在目录解析，不从 ERP 业务仓库猜 `skills/` 路径。使用宿主实际提供的浏览器能力操作后台；本插件没有操作日志专用 MCP 工具，不编造工具名。找不到技能文件、浏览器能力或后台入口时，报告实际路径、已尝试步骤与缺口。
 
 ## 触发与系统门禁
 
-新增/迁移页面、调整 `OP_HEADERS/pageId` 或后台日志词库前，先确定目标业务系统。页面任务概览已有明确系统和源码证据时直接沿用；独立任务先读画像并确认系统。证据冲突或未知时停下核对，不从后台当前打开的应用反推业务系统。
+新增/迁移页面、调整 `OP_HEADERS/pageId` 或后台日志词库前，先通过 `package.json.name` 确定目标业务系统。已锁定的系统与源码证据直接沿用；独立任务先读 [profiles.md](../t-page/profiles.md#第一步判定所属系统) 确认系统。证据冲突或未知时停下核对，不从后台当前打开的应用反推业务系统。
 
-| 业务系统 | 代码画像 | 后台应用 | 日志 `roleId` | 平台 |
-| --- | --- | --- | --- | --- |
-| 贸易系统 `TSBERP` | `ts` | 外贸系统 | `16` | PC端，`platform: 0` |
-| 展厅系统 `HALLERP` | `th` | 后台实际对应的展厅应用，名称须现场核对 | `14` | PC端，`platform: 0` |
+| 业务系统 | `package.json.name` / 代码画像 | 后台应用 | 日志 `roleId` | 登记文件 | 平台 |
+| --- | --- | --- | --- | --- | --- |
+| **新贸易系统 `TSBERP2`** | `tsb-new-trade-erp-pc`（`new-trade`） | **新外贸系统**（非旧「外贸系统」） | `17` | `src/utils/opHeaders.ts` | PC端，`platform: 0` |
+| 旧贸易系统 `TSBERP` | `tsb-erp`（`ts`） | 外贸系统 | `16` | `src/utils/operationLog.ts` | PC端，`platform: 0` |
+| 展厅系统 `HALLERP` | `tsb-hall-user`（`th`） | 后台实际对应的展厅应用，名称须现场核对 | `14` | `src/utils/operationLog.ts` | PC端，`platform: 0` |
 
 其他系统停止本流程。`roleId` 是日志接口的目标标识，不把其他字段名下的应用 ID、用户角色 ID 或列表序号当成它。后台 UI 和 Console 共用这份系统映射。
 
-`admin.tsbsoft.com/thAppManagement` 是共用的后台应用列表入口，路径中的 `th` 不代表展厅；`Th*` 共享组件也不能作为系统归属证据。贸易任务仍在该入口选择“外贸系统”。
+`admin.tsbsoft.com/thAppManagement` 是共用的后台应用列表入口，路径中的 `th` 不代表展厅；`Th*` 共享组件也不能作为系统归属证据。新贸易任务在该入口选择“新外贸系统”，旧贸易任务选择“外贸系统”。
 
 ## 日志目标与来源核对
 
@@ -98,13 +103,13 @@ description: Use when a TSB ERP task adds, checks, or changes 操作日志、埋
 
 ## 唯一渲染模板
 
-下面是生成规范，不得原样输出。使用 JSON 安全转义后的用户 token 替换 `__TOKEN_JSON__`，使用已确认的 `"TSBERP"` 或 `"HALLERP"` 替换 `__SYSTEM_JSON__`，使用真实 `{ pageTitle, useTitle }` 数组替换 `__DATA_JSON__`。系统到 roleId 的映射保持原样，并确认所有渲染标记已消失。
+下面是生成规范，不得原样输出。使用 JSON 安全转义后的用户 token 替换 `__TOKEN_JSON__`，使用已确认的 `"TSBERP2"`（新贸易，roleId=17）、`"TSBERP"`（旧贸易，roleId=16）或 `"HALLERP"`（展厅，roleId=14）替换 `__SYSTEM_JSON__`，使用真实 `{ pageTitle, useTitle }` 数组替换 `__DATA_JSON__`。系统到 roleId 的映射保持原样，并确认所有渲染标记已消失。
 
 ```javascript
 (async function () {
   const token = __TOKEN_JSON__.trim().replace(/^Bearer\s+/i, "");
   const system = __SYSTEM_JSON__;
-  const roleId = { TSBERP: 16, HALLERP: 14 }[system];
+  const roleId = { TSBERP2: 17, TSBERP: 16, HALLERP: 14 }[system];
   const data = __DATA_JSON__;
   const url = "https://api.tsbsoft.com/admin/Application/AddBeHaviorLogRegex";
   const results = [];
@@ -114,8 +119,8 @@ description: Use when a TSB ERP task adds, checks, or changes 操作日志、埋
   if (!token) {
     throw new Error("Bearer token 不能为空");
   }
-  if (!["TSBERP", "HALLERP"].includes(system)) {
-    throw new Error("必须明确选择贸易 TSBERP 或展厅 HALLERP");
+  if (!["TSBERP2", "TSBERP", "HALLERP"].includes(system)) {
+    throw new Error("必须明确选择新贸易 TSBERP2、旧贸易 TSBERP 或展厅 HALLERP");
   }
   if (
     !Array.isArray(data) ||

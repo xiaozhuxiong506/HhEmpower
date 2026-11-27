@@ -5,6 +5,8 @@ description: Use when adding or changing TSB ERP 字段设置、setField、setti
 
 # t-field
 
+> **系统分流**：先经 [t-page 的项目分流](../t-page/SKILL.md#项目分流) 确认所属系统。命中新贸易（`tsb-new-trade-erp-pc`）时，遵循 [new-trade.md](../t-page/new-trade.md) 并按 [progress.md](../t-page/progress.md) 实时反馈进度：保留接口字段精确匹配与零偏差契约，字段显隐及配置方式以目标项目 `docs/` 为准，不假定旧 `setField` 八维度或 `sysRoleFiledCode` 存在；其他项目按原规则执行。
+
 字段设置控制角色字段权限，不等于按钮权限。按钮权限读 [../t-auth/SKILL.md](../t-auth/SKILL.md)；命名对齐读 [../t-page/naming.md](../t-page/naming.md)。
 
 字段显隐、可编辑性和接口字段会影响权限、保存、日志和业务闭环；涉及写操作或跨模块字段时读 [../t-page/anchors.md](../t-page/anchors.md) 的全局关卡。

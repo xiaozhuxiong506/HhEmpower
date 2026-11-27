@@ -5,6 +5,8 @@ description: Use when building or changing 构建或修改 TSB ERP 详情页、D
 
 # t-detail
 
+> **系统分流**：先经 [t-page 的项目分流](../t-page/SKILL.md#项目分流) 确认所属系统。命中新贸易（`tsb-new-trade-erp-pc`）时，遵循 [new-trade.md](../t-page/new-trade.md) 并按 [progress.md](../t-page/progress.md) 实时反馈进度：保留详情形态先定、主单不反向引用详情与范围边界原则，详情结构与路由以目标项目 `docs/` 及新贸易既有详情页为准，不套用旧贸易 `ThDetailHeadInfo`/`openStaticPage`/`staticRoutes.ts`；其他项目按原流程执行。
+
 ## 先定详情形态
 
 - 详情保存、确认、删除、审核、反审、作废、关闭、提交、状态流转等写操作先按 [anchors.md#erp-闭环感知关卡](../t-page/anchors.md#erp-闭环感知关卡) 判断业务闭环、责任和权限边界。

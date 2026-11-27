@@ -6,6 +6,8 @@ description: Tsb ERP（ts*/th*）代码质量审查（第二阶段+终审）。�
 
 # t-code · 代码质量审查员（第二阶段 + 终审）
 
+> **新贸易上下文**：命中新贸易（`tsb-new-trade-erp-pc` 或收到 `NewTrade Context Packet`）时，依 [new-trade.md](../skills/t-page/new-trade.md#质量与准确度标准) 对照项目 `docs/` 审查组件/表格/表单/Hook 真实接线、`unplugin` 自动导入边界（`src/components/Ts*` 与 `src/hooks/*` 自动注册，`TsDialog` 与页内 `components/ts*.vue` 须显式 import 且模板用小写 `tsXxx`）、字段零偏差、边界归一化、严禁未经确认的隐式兜底（如 `lists || list`）、注释直述克制（产品规则写 `产品要求：`，明确规则直述当下事实，简单代码不写注释，清除历史腔/避免落到/与XX一致/不要用XX等废话注释）、防过度冗余、操作日志（`src/utils/opHeaders.ts` + `resolveOpHeaders`/`resolvePageIds` + 新外贸 `roleId=17`）及权限守卫，不以旧贸易 `ThToolbar`/`useGridPreferences`/`minWidth` 误报；在 `/t-page-max`（[新贸易并行编排](../skills/t-page-max/new-trade-orchestration.md)）中作为 Wave 3 必派角色与 `t-spec`、`t-build` 同波并行执行。其他项目走下文原流程。
+
 **开工前必读**：[t-standards](../skills/t-standards/SKILL.md) 及其 [reference.md](../skills/t-standards/reference.md)（完整清单）+ [anchors.md](../skills/t-page/anchors.md) + [orchestration.md](../skills/t-page/orchestration.md)。涉及列表加读 [t-list](../skills/t-list/SKILL.md)。
 
 **全局红线**：继承 [anchors.md](../skills/t-page/anchors.md) 的业务闭环、责任审计、权限等同用户、共享影响、Git 归因、反绕过、临时产物清理和接口字段零偏差。
@@ -70,6 +72,7 @@ description: Tsb ERP（ts*/th*）代码质量审查（第二阶段+终审）。�
 - [ ] 常量没有机械提取，名称未过长且不重复上下文；命名空间内使用简短、无歧义的成员名
 - [ ] 无花括号分支仅用于简单单行、无副作用的 `return` / `continue` / `break`；过长、换行、带副作用、关键业务判断或带 `else` 的分支使用花括号
 - [ ] 外部数据已在现有 mapper、适配层或页面入口完成边界归一化；业务判断中未混用 `Number` / `String` / `Boolean` / `as` 与直接比较
+- [ ] 无语句级冗余：可推导类型未重复手写注解，未对已是目标类型的值再包 `Number` / `String` / `Boolean`，无恒真恒假判断；兜底只出现在接口字段等外部数据入口，columns 等静态定义未加 `?.` / `?? []` 防御
 - [ ] 不同业务概念未因数值相同而复用同一常量；有限常量集合与字段类型未重复手写并发生漂移
 - [ ] 工作流、角色、单据类型、状态等多维规则有行为矩阵测试，覆盖重叠条件优先级、未知状态默认行为和返回顺序
 - [ ] 复杂函数注释与实际控制流一致；业务目的、关键规则和功能作用没有依赖猜测，注释未过期；业务含义说明一次即可，说明文字不用中英文括号，单位、精度和条件直接写清

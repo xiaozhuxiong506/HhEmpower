@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chromium } from "playwright";
+import { launchTestBrowser } from "./launchBrowser.mjs";
 import { closeAllZentaoSessions } from "../src/zentaoSession.mjs";
 import {
   collectAssignedZentaoWorkItems,
@@ -18,7 +18,7 @@ import {
 } from "../src/zentaoCollector.mjs";
 
 test("sets the visible Zentao list page size to 2000", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const page = await browser.newPage();
   try {
     await page.setContent(`
@@ -40,8 +40,134 @@ test("sets the visible Zentao list page size to 2000", async () => {
   }
 });
 
-async function createCollectorFixture({ failBugDetail = false } = {}) {
-  const browser = await chromium.launch({ headless: true });
+test("reads expanded and paginated history with author time and every comment", async () => {
+  const browser = await launchTestBrowser({ headless: true });
+  const context = await browser.newContext();
+  try {
+    await context.route("http://detail.test/**", route => route.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: `<main id="mainContent">
+        <h1>TASK#321 采购单增加字段</h1>
+        <div class="description">新增客户字段，原查询保持不变。</div>
+        <section id="history" class="history-panel">
+          <article class="history-item" data-action-id="1">
+            <span class="author">张三</span><span data-time="2026-10-18 09:00:00"></span>
+            <button aria-expanded="false" onclick="this.nextElementSibling.hidden=false;this.remove()">展开全文</button>
+            <div class="comment" hidden>字段也需要显示在详情页。</div>
+          </article>
+          <button onclick="this.insertAdjacentHTML('beforebegin', '&lt;article class=&quot;history-item&quot; data-action-id=&quot;2&quot;&gt;&lt;span class=&quot;author&quot;&gt;李四&lt;/span&gt;&lt;time&gt;2026-10-19 10:00:00&lt;/time&gt;&lt;div class=&quot;comment&quot;&gt;更正：详情页暂不调整，只修改列表。&lt;/div&gt;&lt;/article&gt;');this.remove()">加载更多</button>
+        </section>
+      </main>`
+    }));
+    const item = await extractWorkItemDetail(context, {
+      id: "321", kind: "task", title: "列表标题", url: "http://detail.test/task-view-321.html"
+    });
+    assert.equal(item.readStatus, "complete");
+    assert.match(item.title, /采购单增加字段/);
+    assert.deepEqual(item.history.map(({ author, time, text }) => ({ author, time, text })), [
+      { author: "张三", time: "2026-10-18 09:00:00", text: "字段也需要显示在详情页。" },
+      { author: "李四", time: "2026-10-19 10:00:00", text: "更正：详情页暂不调整，只修改列表。" }
+    ]);
+    assert.match(item.remarks, /字段也需要显示在详情页/);
+    assert.match(item.remarks, /更正：详情页暂不调整/);
+  } finally {
+    await context.close();
+    await browser.close();
+  }
+});
+
+test("verifies detail identity and distinguishes empty history from unread history", async () => {
+  const browser = await launchTestBrowser({ headless: true });
+  const context = await browser.newContext();
+  try {
+    await context.route("http://identity.test/**", route => {
+      const name = new URL(route.request().url()).pathname;
+      const history = name.includes("empty") ? '<section id="history">暂无备注</section>'
+        : name.includes("stuck") ? '<section id="history"><button onclick="void 0">加载更多</button></section>'
+          : name.includes("unrecognized") ? '<section id="history"><div class="unknown-layout">补充需求尚未提取</div></section>'
+            : name.includes("hidden") ? '<section id="history"><div class="comment">已读备注</div><div class="comment" hidden>未展开的补充要求</div></section>'
+              : name.includes("wrong-page") ? `<section id="history"><div class="comment">已核对的原工单备注</div><button onclick="document.querySelector('h1').textContent='TASK#41 其他任务';document.querySelector('.description').textContent='错误工单描述';this.parentElement.innerHTML='暂无备注'">下一页</button></section>` : "";
+      const heading = name.includes("wrong-kind") ? "BUG#40" : name.includes("wrong-id") ? "TASK#41" : "TASK#40";
+      return route.fulfill({ contentType: "text/html; charset=utf-8", body: `<main id="mainContent">
+        <h1>${heading} 采购单调整</h1><div class="description">${name.includes("blank") ? "" : "暂无描述"}</div>${history}
+      </main>` });
+    });
+    const read = suffix => extractWorkItemDetail(context, {
+      id: "40", kind: "task", title: "采购单调整", url: `http://identity.test/${suffix}`
+    });
+    await assert.rejects(read("wrong-id"), /工单.*不匹配/);
+    await assert.rejects(read("wrong-kind"), /工单.*不匹配/);
+    const wrongPage = await read("wrong-page");
+    assert.equal(wrongPage.readStatus, "partial");
+    assert.deepEqual(wrongPage.history.map(entry => entry.text), ["已核对的原工单备注"]);
+    assert.equal(wrongPage.description, "");
+    assert.ok(wrongPage.readIssues.some(issue => /工单.*不匹配/.test(issue)));
+    const empty = await read("empty");
+    assert.equal(empty.readStatus, "complete");
+    assert.equal(empty.description, "");
+    assert.deepEqual(empty.history, []);
+    const blank = await read("blank-empty");
+    assert.equal(blank.readStatus, "partial");
+    assert.ok(blank.readIssues.some(issue => /描述/.test(issue)));
+    assert.equal((await read("missing")).readStatus, "partial");
+    assert.equal((await read("unrecognized")).readStatus, "partial");
+    assert.equal((await read("hidden")).readStatus, "partial");
+    const stuck = await read("stuck");
+    assert.equal(stuck.readStatus, "partial");
+    assert.ok(stuck.readIssues.length > 0);
+  } finally {
+    await context.close();
+    await browser.close();
+  }
+});
+
+test("preserves history across page replacement and flags screenshot review", async () => {
+  const browser = await launchTestBrowser({ headless: true });
+  const context = await browser.newContext();
+  try {
+    await context.route("http://history.test/**", route => route.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: `<main id="mainContent"><h1>TASK#70 采购调整</h1><div class="description">保留查询功能</div>
+        <section id="history"><div class="comment">第一条备注<img src="/evidence.png" alt="字段说明"></div>
+          <div class="comment">第二条备注</div>
+          <button aria-label="下一页" onclick="document.querySelector('#history').innerHTML='&lt;div class=&quot;comment&quot;&gt;第三条备注&lt;/div&gt;'"></button>
+        </section></main>`
+    }));
+    const item = await extractWorkItemDetail(context, {
+      id: "70", kind: "task", title: "采购调整", url: "http://history.test/task-view-70.html"
+    });
+    assert.deepEqual(item.history.map(entry => entry.text), ["第一条备注", "第二条备注", "第三条备注"]);
+    assert.deepEqual(item.images, [{ url: "http://history.test/evidence.png", alt: "字段说明" }]);
+    assert.equal(item.readStatus, "partial");
+    assert.ok(item.readIssues.some(issue => issue.includes("截图")));
+
+    await context.route("http://images.test/**", route => route.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: `<main id="mainContent"><h1>BUG#71 采购字段错误</h1>
+        <div class="bug-description">详见截图<img src="/description.png"></div>
+        <div class="reproduce-steps">打开列表<img src="/steps.png"></div>
+        <section id="history"><article class="history-item" data-action-id="88">
+          <header>2026-10-19 09:00, 由 张三 添加备注。</header>
+          <div class="comment"><img src="/note.png"></div>
+        </article></section></main>`
+    }));
+    const bug = await extractWorkItemDetail(context, {
+      id: "71", kind: "bug", title: "采购字段错误", url: "http://images.test/bug-view-71.html"
+    });
+    assert.equal(bug.images.length, 3);
+    assert.equal(bug.readStatus, "partial");
+    assert.deepEqual(bug.history[0], {
+      id: "88", author: "张三", time: "2026-10-19 09:00", text: "",
+      images: [{ url: "http://images.test/note.png", alt: "" }]
+    });
+  } finally {
+    await context.close();
+    await browser.close();
+  }
+});
+
+async function createCollectorFixture({ failBugDetail = false, failTaskDetails = false, taskIds = [501] } = {}) {
+  const browser = await launchTestBrowser({ headless: true });
   const playwrightContext = await browser.newContext();
   const startUrl = "http://collector.test/zentao/my.html";
   let contextFactoryCalls = 0;
@@ -60,7 +186,7 @@ async function createCollectorFixture({ failBugDetail = false } = {}) {
     },
     "/zentao/my-work-task-assignedTo.html": () => `
       <html><body>
-        <a href="/zentao/task-view-501.html">采购订单增加审批详情</a>
+        ${taskIds.map(id => `<a href="/zentao/task-view-${id}.html">采购订单增加审批详情</a>`).join("")}
       </body></html>
     `,
     "/zentao/my-work-bug-assignedTo.html": () => `
@@ -94,6 +220,7 @@ async function createCollectorFixture({ failBugDetail = false } = {}) {
     if (failBugDetail && pathname === "/zentao/bug-view-601.html") {
       return route.abort("failed");
     }
+    if (failTaskDetails && pathname.includes("task-view-")) return route.abort("failed");
     const render = pages[pathname];
     if (!render) return route.fulfill({ status: 404, body: "Not found" });
     return route.fulfill({
@@ -124,7 +251,7 @@ async function createCollectorFixture({ failBugDetail = false } = {}) {
 }
 
 test("finds task links inside Zentao app iframe", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const page = await browser.newPage();
 
   try {
@@ -160,7 +287,7 @@ test("finds task links inside Zentao app iframe", async () => {
 });
 
 test("opens the assigned Bug list from the Zentao work page", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const page = await browser.newPage();
 
   try {
@@ -193,7 +320,7 @@ test("opens the assigned Bug list from the Zentao work page", async () => {
 });
 
 test("extracts complete Zentao task rows from DTable state", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const page = await browser.newPage();
 
   try {
@@ -259,7 +386,7 @@ test("extracts complete Zentao task rows from DTable state", async () => {
 });
 
 test("merges DTable and DOM work item links without duplicates", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const page = await browser.newPage();
 
   try {
@@ -297,7 +424,7 @@ test("merges DTable and DOM work item links without duplicates", async () => {
 });
 
 test("follows Zentao task list pagination", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const page = await browser.newPage();
 
   try {
@@ -348,7 +475,7 @@ test("follows Zentao task list pagination", async () => {
 });
 
 test("extracts task detail from Zentao execution iframe", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const context = await browser.newContext();
 
   try {
@@ -394,7 +521,7 @@ test("extracts task detail from Zentao execution iframe", async () => {
 });
 
 test("ignores Zentao navigation and add-remark controls in empty task details", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const context = await browser.newContext();
 
   try {
@@ -441,7 +568,7 @@ test("ignores Zentao navigation and add-remark controls in empty task details", 
 });
 
 test("extracts Zentao Bug rows from DTable state with Bug detail URLs", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const page = await browser.newPage();
 
   try {
@@ -490,7 +617,7 @@ test("extracts Zentao Bug rows from DTable state with Bug detail URLs", async ()
 });
 
 test("falls back to Zentao Bug DOM links", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const page = await browser.newPage();
 
   try {
@@ -512,7 +639,7 @@ test("falls back to Zentao Bug DOM links", async () => {
 });
 
 test("follows Zentao Bug pagination and preserves kind", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const page = await browser.newPage();
 
   try {
@@ -561,7 +688,7 @@ test("follows Zentao Bug pagination and preserves kind", async () => {
 });
 
 test("extracts and cleans Bug detail fields from the Zentao app iframe", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const context = await browser.newContext();
 
   try {
@@ -607,7 +734,8 @@ test("extracts and cleans Bug detail fields from the Zentao app iframe", async (
       url: "http://example.test/zentao/bug-view-88.html"
     });
 
-    assert.deepEqual(bug, {
+    const { history, images, readStatus, readIssues, ...facts } = bug;
+    assert.deepEqual(facts, {
       id: "88",
       kind: "bug",
       url: "http://example.test/zentao/bug-view-88.html",
@@ -624,6 +752,11 @@ test("extracts and cleans Bug detail fields from the Zentao app iframe", async (
       priority: "3",
       severity: "2"
     });
+    assert.deepEqual(history, []);
+    assert.deepEqual(images, []);
+    assert.equal(readStatus, "partial");
+    assert.ok(readIssues.includes("未定位到历史记录区域"));
+    assert.ok(readIssues.includes("未读取到详情页完整标题"));
   } finally {
     await context.close();
     await browser.close();
@@ -631,7 +764,7 @@ test("extracts and cleans Bug detail fields from the Zentao app iframe", async (
 });
 
 test("rejects Bug detail controls and navigation text as field values", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const context = await browser.newContext();
 
   try {
@@ -677,7 +810,7 @@ test("rejects Bug detail controls and navigation text as field values", async ()
 });
 
 test("skips control-only Bug fields and preserves later scoped prose", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const context = await browser.newContext();
 
   try {
@@ -717,7 +850,7 @@ test("skips control-only Bug fields and preserves later scoped prose", async () 
 });
 
 test("task wrappers preserve their legacy object shape", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const context = await browser.newContext();
   const page = await context.newPage();
 
@@ -865,8 +998,12 @@ test("retains task results when Bug detail collection fails", async () => {
     });
 
     assert.equal(result.taskCount, 1);
-    assert.equal(result.bugCount, 0);
-    assert.equal(result.workItemCount, 1);
+    assert.equal(result.bugCount, 1);
+    assert.equal(result.workItemCount, 2);
+    const failed = result.workItems.find(item => item.kind === "bug");
+    assert.equal(failed.id, "601");
+    assert.equal(failed.readStatus, "failed");
+    assert.ok(failed.readIssues.length > 0);
     assert.equal(result.taskLinksFound, 1);
     assert.equal(result.bugLinksFound, 1);
     assert.ok(result.collectionErrors.some(error => error.kind === "bug"));
@@ -877,8 +1014,26 @@ test("retains task results when Bug detail collection fails", async () => {
   }
 });
 
+test("retains every unread ID when consecutive detail failures stop the browser loop", async () => {
+  const fixture = await createCollectorFixture({ failTaskDetails: true, taskIds: [501, 502, 503, 504, 505] });
+  try {
+    const result = await collectAssignedZentaoWorkItems({
+      url: fixture.startUrl, maxTasks: 10, maxBugs: 10,
+      keepBrowserOpen: false, sessionKey: "detail-failure-ids", contextFactory: fixture.contextFactory
+    });
+    const tasks = result.workItems.filter(item => item.kind === "task");
+    assert.deepEqual(tasks.map(item => item.id), ["501", "502", "503", "504", "505"]);
+    assert.ok(tasks.every(item => item.readStatus === "failed"));
+    assert.ok(tasks[4].readIssues.includes("前序详情连续失败，本单未读取"));
+    assert.equal(result.agentPlan.length, 0);
+  } finally {
+    await fixture.playwrightContext.close().catch(() => {});
+    await fixture.browser.close();
+  }
+});
+
 test("rejects unsupported generic work item kinds clearly", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchTestBrowser({ headless: true });
   const page = await browser.newPage();
 
   try {
@@ -887,6 +1042,105 @@ test("rejects unsupported generic work item kinds clearly", async () => {
       /Unsupported Zentao work item kind: story/
     );
   } finally {
+    await browser.close();
+  }
+});
+
+test("recognizes modern Zentao #ID titles, action-log-only history, transient retry, and audit summary", async () => {
+  const browser = await launchTestBrowser({ headless: true });
+  const context = await browser.newContext();
+  let flakyAttempts = 0;
+
+  try {
+    await context.route("http://modern.test/**", route => {
+      const pathname = new URL(route.request().url()).pathname;
+      if (pathname === "/zentao/bug-view-9413.html") {
+        flakyAttempts += 1;
+        if (flakyAttempts === 1) return route.abort("failed");
+        return route.fulfill({
+          contentType: "text/html; charset=utf-8",
+          body: `<main id="mainContent">
+            <h1>#9413 厂商列表图片展示异常</h1>
+            <div class="bug-description">打开厂商管理列表后 LOGO 闪烁</div>
+            <section id="history">
+              <button>添加备注</button>
+              <div>1 2026-11-27 10:00:00, 由 陈永康 创建。</div>
+              <div>2 2026-11-27 10:05:00, 由 陈永康 指派给 xiaohe182。</div>
+            </section>
+          </main>`
+        });
+      }
+      if (pathname === "/zentao/task-view-9414.html") {
+        return route.fulfill({
+          contentType: "text/html; charset=utf-8",
+          body: `<html><body><form action="/zentao/user-login.html"><div>用户名 登录</div><input type="password"></form></body></html>`
+        });
+      }
+      return route.fulfill({ status: 404, body: "Not found" });
+    });
+
+    const recovered = await extractWorkItemDetail(context, {
+      id: "9413",
+      kind: "bug",
+      title: "厂商列表图片展示异常",
+      url: "http://modern.test/zentao/bug-view-9413.html"
+    });
+    assert.equal(flakyAttempts, 2);
+    assert.equal(recovered.readStatus, "complete");
+    assert.equal(recovered.title, "厂商列表图片展示异常");
+    assert.deepEqual(recovered.readIssues, []);
+
+    await assert.rejects(
+      extractWorkItemDetail(context, {
+        id: "9414",
+        kind: "task",
+        title: "会话失效工单",
+        url: "http://modern.test/zentao/task-view-9414.html"
+      }),
+      /会话已失效/
+    );
+
+    const markdown = formatZentaoWorkItemAnalysisMarkdown({
+      workItemCount: 2,
+      taskCount: 1,
+      bugCount: 1,
+      workItems: [
+        { id: "9413", kind: "bug", scene: "禅道Bug", title: "厂商列表图片展示异常", readStatus: "complete", readIssues: [] },
+        {
+          id: "9415", kind: "task", scene: "禅道需求", title: "带截图需求",
+          readStatus: "partial", readIssues: ["描述或备注包含截图，需查看图片内容"],
+          images: [{ url: "http://modern.test/a.png", alt: "" }]
+        }
+      ],
+      systemGroups: [{
+        system: "新贸易系统",
+        modules: [{
+          projectType: "PC",
+          module: "厂商管理",
+          workItems: [
+            { id: "9413", kind: "bug", scene: "禅道Bug", title: "厂商列表图片展示异常", readStatus: "complete", readIssues: [] },
+            {
+              id: "9415", kind: "task", scene: "禅道需求", title: "带截图需求",
+              readStatus: "partial", readIssues: ["描述或备注包含截图，需查看图片内容"],
+              images: [{ url: "http://modern.test/a.png", alt: "" }]
+            }
+          ]
+        }]
+      }],
+      collectionStats: {
+        durationMs: 1200,
+        completeCount: 1,
+        screenshotPendingCount: 1,
+        partialCount: 0,
+        failedCount: 0,
+        failedIds: []
+      }
+    });
+    assert.match(markdown, /## 采集对账/);
+    assert.match(markdown, /完整 1 · 含截图待读图 1 · 部分读取 0 · 读取失败 0/);
+    assert.match(markdown, /文本完整（含 1 张截图待视觉核验）/);
+  } finally {
+    await context.close();
     await browser.close();
   }
 });
