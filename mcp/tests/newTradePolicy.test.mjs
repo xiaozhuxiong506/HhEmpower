@@ -291,3 +291,36 @@ test("all relative Markdown links in ERP skills, agents, commands, and rules res
 
   assert.deepEqual(broken, [], `Broken relative links:\n${broken.join("\n")}`);
 });
+
+test("output-format.md enforces structured 4-column tables, multi-scope code cards, blank lines, and formal style", () => {
+  const outputFormat = read("skills/t-page/output-format.md");
+
+  for (const required of [
+    "字段",
+    "国际化中文",
+    "调整前",
+    "调整后",
+    "涉及范围",
+    "①",
+    "②",
+    "±3 行",
+    "空行",
+    "书面语",
+    "排比",
+    "修辞",
+    "---"
+  ]) {
+    assert.ok(outputFormat.includes(required), `output-format.md must include: ${required}`);
+  }
+  assert.match(outputFormat, /`A`.*`B`/s);
+
+  for (const docPath of [
+    "skills/t-page/progress.md",
+    "skills/t-page/new-trade.md",
+    "skills/t-page/SKILL.md",
+    "skills/t-clarify/SKILL.md",
+    "rules/t-agent-guidance.mdc"
+  ]) {
+    assert.ok(read(docPath).includes("output-format.md"), `${docPath} must reference output-format.md`);
+  }
+});

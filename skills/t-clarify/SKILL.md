@@ -50,6 +50,8 @@ description: Use when a TSB ERP request is ambiguous, underspecified, overbroad,
 
 提问要避免开放式空泛表述，例如“你想怎么做”。更好的形式是“这次只改指定路由，还是连同复用组件的其他调用方一起改？”
 
+输出文字版澄清与确认事项时，统一遵循 [output-format.md](../t-page/output-format.md) 的结构化卡片规范——书面凝练、排比清晰、段间空行换行；先总览全部独立逻辑范围（`① / ② / ③`），再按范围逐一贴出核心上下各 3 行（`±3 行`）代码片段并标明 `路径#行号`，最后给出 `A / B / C` 互斥选项。
+
 ## 禁止事项（Prohibitions）
 
 - 用户沉默、超时或未回复不等于批准；“N 秒未回复视为通过”不得作为放行依据。
